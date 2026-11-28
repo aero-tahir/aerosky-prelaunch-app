@@ -46,7 +46,7 @@ const siteSettingsData = {
   siteName: "AeroSky",
   tagline: "Community-powered airspace intelligence for India.",
   heroTitle: "Community-Powered|Airspace|Intelligence",
-  heroSubtitle: "Help build India's independent aviation intelligence network by hosting a low-power ADS-B ground station. Contribute real-world flight data, expand coverage, and become part of a growing community of aviation enthusiasts and engineers.",
+  heroSubtitle: "AeroSky is India's community-powered flight tracking platform, launching in Q1 2027. Every aircraft on our map will come from ground stations hosted by AeroCaptains, so the network can only go live where people host one. Host a receiver to put your region on the map, or join as an AeroCadet for early access.",
   announcementBanner: "Airspace Grid Onboarding",
   discordInviteUrl: "https://discord.gg/aerosky",
   communityUrl: "https://aerosky.ai/community",

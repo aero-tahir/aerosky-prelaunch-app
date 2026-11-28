@@ -163,7 +163,7 @@ const AeroCaptains: React.FC = () => {
     <div className="relative pt-16">
       <SEO
         title="Become an AeroCaptain | AeroSky"
-        description="Apply to host an independent ADS-B ground station receiver and join India's founding airspace intelligence network."
+        description="AeroSky launches in Q1 2027 and is built on community ground stations. Apply to host an ADS-B receiver and put your region's airspace on the map. No RF experience needed."
       />
       <Schema
         type="BreadcrumbList"
@@ -205,7 +205,7 @@ const AeroCaptains: React.FC = () => {
             </h1>
 
             <p className="text-sm sm:text-base text-sky-200/60 max-w-lg leading-relaxed mb-6">
-              Place a compact ADS-B receiver on your rooftop and stream live airspace telemetry into India's sovereign aviation intelligence grid. No RF experience needed.
+              AeroSky launches in Q1 2027, and every flight on our map will come from ground stations hosted by AeroCaptains. Place a compact ADS-B receiver on your rooftop, balcony, or window and put your region's airspace on the map. No RF experience needed.
             </p>
 
             {/* Trust indicators */}
@@ -335,7 +335,7 @@ const AeroCaptains: React.FC = () => {
                       <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">Founding Application</span>
                     </div>
                     <h2 className="text-lg font-bold text-white leading-tight">Reserve your AeroCaptain node.</h2>
-                    <p className="text-[11px] text-sky-200/50 mt-0.5">Takes 60 seconds. Be part of India's airspace intelligence movement.</p>
+                    <p className="text-[11px] text-sky-200/50 mt-0.5">Takes 60 seconds. Help get AeroSky ready for its Q1 2027 launch.</p>
                   </div>
 
                   <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -480,7 +480,7 @@ const AeroCaptains: React.FC = () => {
                   { n: '01', title: 'Aircraft broadcasts telemetry on 1090 MHz', icon: <Plane size={14} /> },
                   { n: '02', title: 'Your outdoor antenna receives the signal', icon: <Antenna size={14} /> },
                   { n: '03', title: 'Raspberry Pi & RTL-SDR decode the data stream', icon: <Cpu size={14} /> },
-                  { n: '04', title: "Telemetry feeds into India's sovereign airspace network", icon: <Wifi size={14} /> },
+                  { n: '04', title: "Your station feeds live aircraft positions to AeroSky", icon: <Wifi size={14} /> },
                 ].map((s) => (
                   <div key={s.n} className="flex items-center gap-3">
                     <span className="text-[10px] font-mono text-amber-400/50 font-bold w-5 shrink-0">{s.n}</span>
@@ -490,7 +490,7 @@ const AeroCaptains: React.FC = () => {
                 ))}
               </div>
               <p className="text-xs text-sky-200/70 mt-4 italic border-t border-white/5 pt-3">
-                Every new receiver closes low-altitude blind spots across Indian airspace.
+                No stations, no coverage: AeroSky can only show aircraft where an AeroCaptain is receiving. Every new receiver extends the map.
               </p>
             </div>
 

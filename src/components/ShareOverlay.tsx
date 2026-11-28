@@ -17,10 +17,10 @@ export const ShareOverlay: React.FC<ShareOverlayProps> = ({ role, memberNumber, 
   const inviteUrl = `https://aerosky.ai/?ref=${memberSlug || (isCadet ? 'CAD' : 'AC') + displayNum}`;
 
   const messageText = isCadet
-    ? `Proud to join India's sovereign airspace intelligence network as Founding AeroCadet ${formattedId}. Supporting the vision for a self-reliant aviation tracking grid. Join the network!`
-    : `I've applied to become a Founding AeroCaptain (${formattedId}) to host a receiver and help build India's first sovereign airspace intelligence network. Proudly supporting Make in India aviation infrastructure. Apply to host a station:`;
+    ? `I've joined AeroSky as Founding AeroCadet ${formattedId}. It's India's community-powered flight tracking network, launching Q1 2027, and it's looking for people to host ground stations. Join or apply to host one:`
+    : `I've applied to become a Founding AeroCaptain (${formattedId}) and host an ADS-B ground station for AeroSky, India's community-powered flight tracking network launching Q1 2027. The network goes live where hosts are. Apply to host a station:`;
 
-  const hashtags = 'AeroSky,MakeInIndia,AeroCaptain,Aviation,India';
+  const hashtags = 'AeroSky,AeroCaptain,ADSB,Aviation,India';
 
   // Share Handlers
   const shareLinks = {

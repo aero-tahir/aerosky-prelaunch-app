@@ -81,7 +81,7 @@ const Home: React.FC = () => {
     <div className="relative bg-[#020617] overflow-hidden">
       <SEO
         title="AeroSky — India's Airspace Intelligence Network | Community-Powered Flight Tracking"
-        description="Get early access to India's independent airspace intelligence network. Join as an AeroCadet or apply to host a ground station as an AeroCaptain."
+        description="AeroSky launches in Q1 2027, powered by community ground stations. Apply to host an ADS-B receiver as an AeroCaptain and put your region on the map, or join as an AeroCadet for early access."
       />
       <Schema
         type="Organization"
@@ -117,7 +117,7 @@ function HeroSection({ metrics }: HeroSectionProps) {
   const siteSettings = useSiteSettings();
 
   const titleText = siteSettings.heroTitle || "Community-Powered|Airspace|Intelligence";
-  const subtitleText = siteSettings.heroSubtitle || "Get early access to India's next airspace intelligence platform. Join the founding community as an AeroCadet to access delay analytics or host a receiver node as an AeroCaptain to help expand regional coverage.";
+  const subtitleText = siteSettings.heroSubtitle || "AeroSky is India's community-powered flight tracking platform, launching in Q1 2027. Every aircraft on our map will come from ground stations hosted by AeroCaptains, so the network can only go live where people host one. Host a receiver to put your region on the map, or join as an AeroCadet for early access.";
   const bannerText = siteSettings.announcementBanner || "COMMUNITY-POWERED AIRSPACE INTELLIGENCE FOR INDIA";
 
   const cta1Link = siteSettings.primaryCtaLink || "/aerocaptains#apply";
@@ -202,10 +202,10 @@ function HeroSection({ metrics }: HeroSectionProps) {
             </div>
 
             <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:border-saffron/20 transition-colors">
-              <div className="text-[11px] font-mono text-sky-200/50 uppercase tracking-wider">India Airspace Network</div>
+              <div className="text-[11px] font-mono text-sky-200/50 uppercase tracking-wider">Ground Stations</div>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-saffron animate-pulse" />
-                <span className="text-xs font-mono font-bold text-saffron uppercase">Community-Powered</span>
+                <span className="text-xs font-mono font-bold text-saffron uppercase">Hosts Needed</span>
               </div>
             </div>
 
@@ -218,10 +218,10 @@ function HeroSection({ metrics }: HeroSectionProps) {
             </div>
 
             <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:border-sky-500/20 transition-colors">
-              <div className="text-[11px] font-mono text-sky-200/50 uppercase tracking-wider">Platform Status</div>
+              <div className="text-[11px] font-mono text-sky-200/50 uppercase tracking-wider">Platform Launch</div>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
-                <span className="text-xs font-mono font-bold text-sky-400 uppercase">Early Access</span>
+                <span className="text-xs font-mono font-bold text-sky-400 uppercase">Target Q1 2027</span>
               </div>
             </div>
           </div>
@@ -243,6 +243,9 @@ function HeroSection({ metrics }: HeroSectionProps) {
               <Users size={16} /> {cta2Text}
             </a>
           </div>
+          <p className="mt-3 max-w-lg text-[11px] font-mono text-sky-200/50">
+            Free to apply · No RF experience needed · Setup guidance included
+          </p>
         </div>
       </div>
 
@@ -394,15 +397,63 @@ function CommunityPathwaysSection({ metrics }: CommunityPathwaysSectionProps) {
             <Award size={12} /> Founding Membership
           </div>
           <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight mb-3">
-            Join the Founding Cohort
+            Help Launch AeroSky
           </h2>
           <p className="text-sky-200/60 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
-            Two paths. One mission. Choose your role in building India's independent airspace intelligence network.
+            AeroCaptains host the ground stations that supply AeroSky's flight data. They are what makes the Q1 2027 launch possible. AeroCadets grow the community and get early access.
           </p>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-          {/* Pathway 1: AeroCadet */}
+          {/* Pathway 1: AeroCaptain (primary — the platform depends on ground stations) */}
+          <div className="glass rounded-3xl p-6 sm:p-8 border border-orange-500/10 hover:border-orange-500/25 transition-all duration-300 flex flex-col justify-between relative overflow-hidden group bg-gradient-to-br from-orange-950/20 via-transparent to-transparent">
+            <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-orange-400/25 to-transparent" />
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <span className="px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-[10px] font-mono font-bold text-orange-400 uppercase tracking-wider">
+                  Founding AeroCaptain
+                </span>
+                <span className="text-[10px] font-mono text-orange-300/80 font-bold uppercase">Most Needed</span>
+              </div>
+              <h3 className="text-lg font-bold text-white mb-2">Host a Ground Station</h3>
+              <p className="text-xs text-sky-200/60 leading-relaxed mb-5">
+                Host a low-power ADS-B receiver at home. It picks up aircraft signals in your area and feeds them to AeroSky: the data the whole platform runs on.
+              </p>
+
+              {/* Scarcity Ticker */}
+              <div className="mb-5 bg-white/[0.01] border border-white/[0.04] rounded-2xl p-4">
+                <div className="flex items-center justify-between text-xs mb-2">
+                  <span className="text-orange-200/50 font-medium">Founding stations applied</span>
+                  <span className="font-mono font-bold text-orange-400">{captainCount} / 500</span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-white/[0.04] overflow-hidden">
+                  <div className="h-full rounded-full bg-orange-400 transition-all duration-1000" style={{ width: `${captainProgress}%` }} />
+                </div>
+                <p className="text-[10px] font-mono text-amber-400 font-bold mt-2">
+                  {captainRemaining > 0 ? `${captainRemaining} more founding hosts needed for launch.` : 'Founding target reached. Applications remain open.'}
+                </p>
+              </div>
+
+              <h4 className="text-[10px] font-mono font-bold text-orange-200/40 uppercase tracking-widest mb-3">Host Benefits</h4>
+              <ul className="space-y-2 mb-6">
+                {captainBenefits.map((b) => (
+                  <li key={b} className="flex items-center gap-2 text-xs text-sky-100/80">
+                    <CheckCircle2 size={12} className="text-orange-400 shrink-0" />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <Link
+              to="/aerocaptains#apply"
+              onClick={() => trackEvent('captain_signup_started', { trigger: 'pathways_section' })}
+              className="w-full py-3.5 rounded-xl text-black font-bold text-xs uppercase tracking-wider text-center transition-all hover:scale-[1.01] bg-gradient-to-br from-saffron to-gold shadow-[0_0_20px_rgba(255,153,51,0.2)] hover:shadow-[0_0_35px_rgba(255,153,51,0.35)]"
+            >
+              Become an AeroCaptain
+            </Link>
+          </div>
+          {/* Pathway 2: AeroCadet */}
           <div className="glass rounded-3xl p-6 sm:p-8 border border-sky-500/10 hover:border-sky-500/25 transition-all duration-300 flex flex-col justify-between relative overflow-hidden group bg-gradient-to-br from-sky-950/20 via-transparent to-transparent">
             <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-sky-400/25 to-transparent" />
             <div>
@@ -450,54 +501,6 @@ function CommunityPathwaysSection({ metrics }: CommunityPathwaysSectionProps) {
             </button>
           </div>
 
-          {/* Pathway 2: AeroCaptain */}
-          <div className="glass rounded-3xl p-6 sm:p-8 border border-orange-500/10 hover:border-orange-500/25 transition-all duration-300 flex flex-col justify-between relative overflow-hidden group bg-gradient-to-br from-orange-950/20 via-transparent to-transparent">
-            <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-orange-400/25 to-transparent" />
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <span className="px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-[10px] font-mono font-bold text-orange-400 uppercase tracking-wider">
-                  Founding AeroCaptain
-                </span>
-                <span className="text-[10px] font-mono text-orange-200/40 font-bold uppercase">Hardware Tier</span>
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2">Host a Ground Station</h3>
-              <p className="text-xs text-sky-200/60 leading-relaxed mb-5">
-                For contributors interested in hosting low-power ground station receivers to feed raw ADS-B signals to our platform.
-              </p>
-
-              {/* Scarcity Ticker */}
-              <div className="mb-5 bg-white/[0.01] border border-white/[0.04] rounded-2xl p-4">
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="text-orange-200/50 font-medium">Applications received</span>
-                  <span className="font-mono font-bold text-orange-400">{captainCount} / 500</span>
-                </div>
-                <div className="w-full h-1.5 rounded-full bg-white/[0.04] overflow-hidden">
-                  <div className="h-full rounded-full bg-orange-400 transition-all duration-1000" style={{ width: `${captainProgress}%` }} />
-                </div>
-                <p className="text-[10px] font-mono text-amber-400 font-bold mt-2">
-                  {captainRemaining > 0 ? `Only ${captainRemaining} applications remaining.` : 'All slots filled!'}
-                </p>
-              </div>
-
-              <h4 className="text-[10px] font-mono font-bold text-orange-200/40 uppercase tracking-widest mb-3">Host Benefits</h4>
-              <ul className="space-y-2 mb-6">
-                {captainBenefits.map((b) => (
-                  <li key={b} className="flex items-center gap-2 text-xs text-sky-100/80">
-                    <CheckCircle2 size={12} className="text-orange-400 shrink-0" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <Link
-              to="/aerocaptains#apply"
-              onClick={() => trackEvent('captain_signup_started', { trigger: 'pathways_section' })}
-              className="w-full py-3.5 rounded-xl text-black font-bold text-xs uppercase tracking-wider text-center transition-all hover:scale-[1.01] bg-gradient-to-br from-saffron to-gold shadow-[0_0_20px_rgba(255,153,51,0.2)] hover:shadow-[0_0_35px_rgba(255,153,51,0.35)]"
-            >
-              Become an AeroCaptain
-            </Link>
-          </div>
         </div>
       </div>
 
@@ -676,8 +679,8 @@ function AeroCaptainProgramSection() {
   const reasons = [
     {
       icon: <Radar size={20} />,
-      title: "Pioneer India's Network",
-      desc: "Be among the first to host an independent ground station receiver, mapping regional coverage and general aviation gaps."
+      title: "Put Your Region on the Map",
+      desc: "At launch, AeroSky can only show aircraft where a host is receiving. Your station decides whether your city and nearby airports are covered."
     },
     {
       icon: <BarChart3 size={20} />,
@@ -688,6 +691,11 @@ function AeroCaptainProgramSection() {
       icon: <Award size={20} />,
       title: "Earn Recognition & Rewards",
       desc: "Receive permanent Hall of Fame status, active range badges, and priority eligibility for future hardware distributions."
+    },
+    {
+      icon: <Zap size={20} />,
+      title: "Easy to Get Started",
+      desc: "No RF experience needed. A Raspberry Pi, an RTL-SDR dongle, and an antenna are enough, and we guide you through setup."
     }
   ];
 
@@ -713,10 +721,10 @@ function AeroCaptainProgramSection() {
               </div>
               <h2 className="text-2xl sm:text-4xl font-bold text-white mb-3">Become an AeroCaptain</h2>
               <p className="text-sm text-sky-200/70 mb-4 leading-relaxed">
-                AeroCaptains are the backbone of our network — contributors who host compact ADS-B ground stations, capture live aircraft transponder signals, and stream flight telemetry to our independent Indian platform.
+                AeroCaptains are the foundation of AeroSky. Flight tracking needs receivers on the ground: every aircraft position on our platform will come from an ADS-B station hosted by a community member. Without AeroCaptains there is no map, which is why we are onboarding hosts now, ahead of our Q1 2027 launch.
               </p>
               <p className="text-xs text-sky-200/50 mb-6 leading-relaxed">
-                By covering local airspace blind spots, AeroCaptains help build India's first community-powered, sovereignty-first aviation intelligence grid.
+                Each new station extends coverage over its area, closing low-altitude blind spots around regional airports and corridors that no single operator can cover alone.
               </p>
               <Link
                 to="/aerocaptains#apply"
@@ -860,9 +868,9 @@ interface CoverageRoadmapSectionProps {
 
 function CoverageRoadmapSection({ metrics }: CoverageRoadmapSectionProps) {
   const phases = [
-    { stage: 'Phase 1', title: 'Community Growth', desc: 'Welcoming founding AeroCaptains and hosting technical briefings.', active: true },
+    { stage: 'Phase 1', title: 'Founding Ground Stations', desc: 'Onboarding founding AeroCaptains to build the receiver network the platform depends on.', active: true },
     { stage: 'Phase 2', title: 'Coverage Expansion', desc: 'Distributing ADS-B kits to hosts in critical flight corridors.' },
-    { stage: 'Phase 3', title: 'Platform Launch', desc: 'Deploying the live map to visualize aircraft transponder streams.' },
+    { stage: 'Phase 3 · Target Q1 2027', title: 'Platform Launch', desc: 'Public launch of the live flight map, powered by AeroCaptain ground stations.' },
     { stage: 'Phase 4', title: 'Airspace Intelligence', desc: 'Historical route analysis, arrival analytics, and weather overlays.' },
     { stage: 'Phase 5', title: 'Developer Ecosystem', desc: 'Open-source telemetry decoders and low-latency API access.' },
   ];
@@ -878,7 +886,7 @@ function CoverageRoadmapSection({ metrics }: CoverageRoadmapSectionProps) {
             Building India's Coverage Network
           </h2>
           <p className="text-sky-200/60 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
-            AeroCaptains host ground stations to expand coverage, enabling high-fidelity airspace intelligence for regional airports and corridors.
+            The live map goes public in Q1 2027, and it will cover the regions where AeroCaptains are hosting ground stations by then. The more hosts join now, the more of India is covered on day one.
           </p>
         </header>
 
@@ -937,11 +945,15 @@ function CoverageRoadmapSection({ metrics }: CoverageRoadmapSectionProps) {
         <div id="readiness" className="scroll-mt-20 mt-12 glass rounded-3xl p-6 border border-white/[0.05]">
           <div className="flex items-center gap-2 mb-6">
             <Target size={16} className="text-saffron animate-pulse" />
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider">Network Health & Platform Readiness</h3>
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider">Launch Readiness · Target Q1 2027</h3>
           </div>
+          <p className="text-xs text-sky-200/60 leading-relaxed mb-6 -mt-3">
+            Ground stations are the critical metric: launch coverage depends on how many AeroCaptains are online.{' '}
+            <Link to="/aerocaptains#apply" className="text-amber-400 hover:text-amber-300 font-bold">Host a ground station →</Link>
+          </p>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
             {[
-              { id: 'captains', label: 'AeroCaptains', current: metrics.foundingCaptains, target: 500, unit: 'Nodes' },
+              { id: 'captains', label: 'Ground Stations', current: metrics.foundingCaptains, target: 500, unit: 'Nodes' },
               { id: 'cities', label: 'Cities', current: metrics.citiesRegistered, target: 20, unit: 'Cities' },
               { id: 'states', label: 'States', current: metrics.statesRepresented, target: 15, unit: 'States' },
               { id: 'subscribers', label: 'Subscribers', current: metrics.newsletterSubscribers, target: 100, unit: 'Subscribers' },
