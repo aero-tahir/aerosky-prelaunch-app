@@ -28,8 +28,8 @@ export const BadgeCard: React.FC<BadgeCardProps> = ({ role, memberNumber, name, 
 
   // Social Share Text (Proud national pride, UGC loops, attracting feeders and users)
   const shareText = isCadet
-    ? `Proud to join India's sovereign airspace intelligence network as Founding AeroCadet ${formattedId}. Supporting the vision for a self-reliant aviation tracking grid. Join the network!`
-    : `I've applied to become a Founding AeroCaptain (${formattedId}) to host a receiver and help build India's first sovereign airspace intelligence network. Proudly supporting Make in India aviation infrastructure. Apply to host a station:`;
+    ? `I'm Founding AeroCadet ${formattedId} at AeroSky, India's independent airspace intelligence platform going live in Q1 2027. It launches only when its feeder network is ready. Got a rooftop? Host a ground station:`
+    : `I've applied to be a Founding AeroCaptain (${formattedId}) and host an ADS-B ground station for AeroSky, India's independent airspace intelligence platform. It goes live in Q1 2027, and only where feeders are ready. Claim your founding spot before launch:`;
 
   const inviteLink = `https://aerosky.ai/?ref=${memberSlug || (isCadet ? 'CAD' : 'AC') + displayNum}`;
 

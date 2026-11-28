@@ -162,8 +162,8 @@ const AeroCaptains: React.FC = () => {
   return (
     <div className="relative pt-16">
       <SEO
-        title="Become an AeroCaptain | AeroSky"
-        description="Apply to host an independent ADS-B ground station receiver and join India's founding airspace intelligence network."
+        title="Become a Founding AeroCaptain | Host an ADS-B Feeder in India | AeroSky"
+        description="AeroSky, India's new live flight tracker, goes live in Q1 2027, and only where feeders are ready. Host an ADS-B ground station, feed real flight data, and secure Founding AeroCaptain status before launch. No RF experience needed."
       />
       <Schema
         type="BreadcrumbList"
@@ -194,7 +194,7 @@ const AeroCaptains: React.FC = () => {
 
             {/* Badge pill */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-saffron/30 bg-saffron/[0.07] text-saffron text-[10px] font-mono font-bold tracking-widest uppercase mb-5 animate-pulse-glow">
-              <Antenna size={12} /> Founding Program · Applications Open
+              <Antenna size={12} /> Founding Program · Closes at Go-Live
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-6xl font-bold tracking-tight leading-[1.04] mb-5">
@@ -205,14 +205,14 @@ const AeroCaptains: React.FC = () => {
             </h1>
 
             <p className="text-sm sm:text-base text-sky-200/60 max-w-lg leading-relaxed mb-6">
-              Place a compact ADS-B receiver on your rooftop and stream live airspace telemetry into India's sovereign aviation intelligence grid. No RF experience needed.
+              AeroSky, India's new live flight tracker, goes live in Q1 2027, and every flight on its map will come from feeders like yours. Put a compact ADS-B receiver on your rooftop, balcony, or window, feed real flight data, and secure Founding AeroCaptain status before launch. No RF experience needed.
             </p>
 
             {/* Trust indicators */}
             <div className="flex flex-wrap gap-3 mb-7">
               {[
                 { icon: <Star size={12} />, text: 'Founding Badge' },
-                { icon: <Zap size={12} />, text: 'Platinum Subscription' },
+                { icon: <Zap size={12} />, text: 'Platinum for Active Hosts' },
                 { icon: <Shield size={12} />, text: 'No Experience Needed' },
                 { icon: <MapPin size={12} />, text: 'Setup in 30 Minutes' },
               ].map((t) => (
@@ -220,6 +220,14 @@ const AeroCaptains: React.FC = () => {
                   <span className="text-amber-400">{t.icon}</span>{t.text}
                 </div>
               ))}
+            </div>
+
+            {/* Existing feeder callout */}
+            <div className="mb-6 max-w-lg flex items-start gap-3 p-3.5 rounded-xl bg-amber-500/[0.04] border border-amber-500/15">
+              <Radio size={14} className="text-amber-400 shrink-0 mt-0.5" />
+              <p className="text-xs text-sky-200/70 leading-relaxed">
+                <strong className="text-white">Already running a feeder?</strong> Most ADS-B setups can feed several networks at once. Add AeroSky alongside your existing station and claim founding status in minutes.
+              </p>
             </div>
 
             {/* Founding directory strip */}
@@ -308,7 +316,7 @@ const AeroCaptains: React.FC = () => {
                   <div className="flex items-center justify-between pt-2 border-t border-white/5">
                     <span className="text-[9px] text-sky-200/70">Your dashboard:</span>
                     <Link to={`/member/${assignedSlug || assignedNumber}`} className="text-[9px] font-mono font-bold text-sky-400 hover:text-sky-300 flex items-center gap-0.5">
-                      aerosky.ai/member/{assignedSlug || assignedNumber} <ArrowRight size={8} />
+                      Open your dashboard <ArrowRight size={8} />
                     </Link>
                   </div>
                 </div>
@@ -335,7 +343,7 @@ const AeroCaptains: React.FC = () => {
                       <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">Founding Application</span>
                     </div>
                     <h2 className="text-lg font-bold text-white leading-tight">Reserve your AeroCaptain node.</h2>
-                    <p className="text-[11px] text-sky-200/50 mt-0.5">Takes 60 seconds. Be part of India's airspace intelligence movement.</p>
+                    <p className="text-[11px] text-sky-200/50 mt-0.5">60 seconds to apply. Founding status closes when AeroSky goes live.</p>
                   </div>
 
                   <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -480,7 +488,7 @@ const AeroCaptains: React.FC = () => {
                   { n: '01', title: 'Aircraft broadcasts telemetry on 1090 MHz', icon: <Plane size={14} /> },
                   { n: '02', title: 'Your outdoor antenna receives the signal', icon: <Antenna size={14} /> },
                   { n: '03', title: 'Raspberry Pi & RTL-SDR decode the data stream', icon: <Cpu size={14} /> },
-                  { n: '04', title: "Telemetry feeds into India's sovereign airspace network", icon: <Wifi size={14} /> },
+                  { n: '04', title: "Your station feeds live aircraft positions to AeroSky", icon: <Wifi size={14} /> },
                 ].map((s) => (
                   <div key={s.n} className="flex items-center gap-3">
                     <span className="text-[10px] font-mono text-amber-400/50 font-bold w-5 shrink-0">{s.n}</span>
@@ -490,7 +498,7 @@ const AeroCaptains: React.FC = () => {
                 ))}
               </div>
               <p className="text-xs text-sky-200/70 mt-4 italic border-t border-white/5 pt-3">
-                Every new receiver closes low-altitude blind spots across Indian airspace.
+                No feeders, no flight map. AeroSky can only show aircraft where an AeroCaptain is receiving, so every new station extends what goes live in Q1 2027.
               </p>
             </div>
 
@@ -533,9 +541,9 @@ const AeroCaptains: React.FC = () => {
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-amber-500/10 bg-amber-500/[0.03] text-[10px] font-mono font-bold tracking-widest text-amber-400 uppercase mb-2">
-              <Zap size={12} /> Founding Member Rewards
+              <Zap size={12} /> Founding Rewards · Pre-Launch Only
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white">What you get as a Founding AeroCaptain</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-white">What Founding AeroCaptains get</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {[

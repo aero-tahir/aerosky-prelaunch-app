@@ -54,7 +54,7 @@ const Community: React.FC = () => {
     <div className="relative pt-16">
       <SEO
         title="Indian Aviation Data Community | AeroSky"
-        description="Connect with aircraft spotters, pilots, developers, and SDR receiver hosts in India's sovereign aviation network."
+        description="Connect with aircraft spotters, pilots, developers, and SDR receiver hosts in India's community-powered airspace intelligence network."
       />
       <Schema
         type="BreadcrumbList"
