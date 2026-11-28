@@ -80,8 +80,8 @@ const Home: React.FC = () => {
   return (
     <div className="relative bg-[#020617] overflow-hidden">
       <SEO
-        title="AeroSky — India's Airspace Intelligence Network | Community-Powered Flight Tracking"
-        description="AeroSky launches in Q1 2027, powered by community ground stations. Apply to host an ADS-B receiver as an AeroCaptain and put your region on the map, or join as an AeroCadet for early access."
+        title="AeroSky | Host an ADS-B Ground Station in India. Founding AeroCaptains Wanted"
+        description="AeroSky, India's new live flight tracker, launches in Q1 2027, powered by community ADS-B feeders. Host a ground station, feed real flight data, and secure Founding AeroCaptain status before launch."
       />
       <Schema
         type="Organization"
@@ -96,6 +96,7 @@ const Home: React.FC = () => {
         }}
       />
       <HeroSection metrics={metrics} />
+      <LaunchConditionSection />
       <CommunityPathwaysSection metrics={metrics} />
       <AeroCaptainProgramSection />
       <CommunitySection upcomingEvent={upcomingEvent} />
@@ -116,9 +117,9 @@ interface HeroSectionProps {
 function HeroSection({ metrics }: HeroSectionProps) {
   const siteSettings = useSiteSettings();
 
-  const titleText = siteSettings.heroTitle || "Community-Powered|Airspace|Intelligence";
-  const subtitleText = siteSettings.heroSubtitle || "AeroSky is India's community-powered flight tracking platform, launching in Q1 2027. Every aircraft on our map will come from ground stations hosted by AeroCaptains, so the network can only go live where people host one. Host a receiver to put your region on the map, or join as an AeroCadet for early access.";
-  const bannerText = siteSettings.announcementBanner || "COMMUNITY-POWERED AIRSPACE INTELLIGENCE FOR INDIA";
+  const titleText = siteSettings.heroTitle || "Your Rooftop.|India's Skies.|Live Q1 2027.";
+  const subtitleText = siteSettings.heroSubtitle || "AeroSky is India's new live flight tracker, launching in Q1 2027. Every aircraft on our map will be tracked by an ADS-B feeder hosted by our community, so launch depends on one thing: AeroCaptains. Host a ground station, feed real flight data, and secure Founding AeroCaptain status before we go live.";
+  const bannerText = siteSettings.announcementBanner || "PRE-LAUNCH · LIVE FLIGHT TRACKING FROM Q1 2027";
 
   const cta1Link = siteSettings.primaryCtaLink || "/aerocaptains#apply";
   const cta1Text = siteSettings.primaryCtaText || "Become an AeroCaptain";
@@ -141,7 +142,7 @@ function HeroSection({ metrics }: HeroSectionProps) {
       <div className="hidden md:flex absolute top-24 right-4 z-20 items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10">
         <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
         <span className="text-[10px] font-mono font-bold text-sky-200/80 uppercase tracking-widest">
-          Airspace Grid Onboarding
+          Feeder Network Onboarding
         </span>
       </div>
 
@@ -197,7 +198,7 @@ function HeroSection({ metrics }: HeroSectionProps) {
               <div className="text-[11px] font-mono text-sky-200/50 uppercase tracking-wider">AeroCaptain Program</div>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-xs font-mono font-bold text-emerald-400 uppercase">Applications Open</span>
+                <span className="text-xs font-mono font-bold text-emerald-400 uppercase">Founding Slots Open</span>
               </div>
             </div>
 
@@ -218,10 +219,10 @@ function HeroSection({ metrics }: HeroSectionProps) {
             </div>
 
             <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:border-sky-500/20 transition-colors">
-              <div className="text-[11px] font-mono text-sky-200/50 uppercase tracking-wider">Platform Launch</div>
+              <div className="text-[11px] font-mono text-sky-200/50 uppercase tracking-wider">Live Flight Tracking</div>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
-                <span className="text-xs font-mono font-bold text-sky-400 uppercase">Target Q1 2027</span>
+                <span className="text-xs font-mono font-bold text-sky-400 uppercase">Q1 2027</span>
               </div>
             </div>
           </div>
@@ -244,7 +245,7 @@ function HeroSection({ metrics }: HeroSectionProps) {
             </a>
           </div>
           <p className="mt-3 max-w-lg text-[11px] font-mono text-sky-200/50">
-            Free to apply · No RF experience needed · Setup guidance included
+            Free to apply · No RF experience needed · Founding status closes at go-live
           </p>
         </div>
       </div>
@@ -252,6 +253,60 @@ function HeroSection({ metrics }: HeroSectionProps) {
       {/* Scroll hint - hidden on mobile */}
       <div className="hidden md:flex absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-0.5 animate-bounce opacity-30">
         <ChevronRight size={12} className="text-gray-500 rotate-90" />
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SECTION 1b: LAUNCH CONDITION — why feeders gate the launch
+ ═══════════════════════════════════════════════════════════════ */
+function LaunchConditionSection() {
+  const points = [
+    {
+      n: '01',
+      title: 'Every flight needs a feeder',
+      desc: 'Each aircraft position on the AeroSky map will come from an ADS-B ground station hosted by an AeroCaptain. No station, no signal.'
+    },
+    {
+      n: '02',
+      title: 'Coverage goes live where hosts are',
+      desc: 'Regions with active stations at go-live are on the map from day one. Regions without them wait.'
+    },
+    {
+      n: '03',
+      title: 'Founding status is pre-launch only',
+      desc: 'Founding AeroCaptain status, badge and rewards are reserved for hosts who join before AeroSky goes live.'
+    }
+  ];
+
+  return (
+    <section className="relative z-10 py-10 sm:py-14 px-4 sm:px-6 border-y border-white/[0.04] bg-black/20" aria-labelledby="launch-condition-title">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
+          <div>
+            <div className="text-[10px] font-mono font-bold text-saffron uppercase tracking-widest mb-2">The Launch Condition</div>
+            <h2 id="launch-condition-title" className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              No feeders, no launch. It's that simple.
+            </h2>
+          </div>
+          <Link
+            to="/aerocaptains#apply"
+            onClick={() => trackEvent('hero_become_aerocaptain_clicked', { page: '/', from: 'launch_condition' })}
+            className="inline-flex items-center gap-2 text-xs font-mono font-bold text-amber-400 hover:text-amber-300 uppercase tracking-widest"
+          >
+            Host a ground station <ArrowRight size={12} />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {points.map((p) => (
+            <div key={p.n} className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.05]">
+              <div className="text-[11px] font-mono font-bold text-amber-400/70 mb-2">{p.n}</div>
+              <h3 className="text-sm font-bold text-white mb-1.5">{p.title}</h3>
+              <p className="text-xs text-sky-200/60 leading-relaxed">{p.desc}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -381,12 +436,12 @@ function CommunityPathwaysSection({ metrics }: CommunityPathwaysSectionProps) {
   ];
 
   const captainBenefits = [
-    'Dedicated onboarding',
-    'Hardware guidance',
-    'Recognition & Badge',
-    'Coverage contribution',
-    'Future rewards',
-    'Platinum Platform Subscription'
+    'Founding AeroCaptain status (pre-launch only)',
+    'Platinum subscription for active hosts',
+    'Live station stats & range plots',
+    'Hall of Fame & leaderboard ranking',
+    'Priority for AeroSky hardware kits',
+    '1:1 onboarding & setup guidance'
   ];
 
   return (
@@ -397,10 +452,10 @@ function CommunityPathwaysSection({ metrics }: CommunityPathwaysSectionProps) {
             <Award size={12} /> Founding Membership
           </div>
           <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight mb-3">
-            Help Launch AeroSky
+            Claim Your Place Before Go-Live
           </h2>
           <p className="text-sky-200/60 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
-            AeroCaptains host the ground stations that supply AeroSky's flight data. They are what makes the Q1 2027 launch possible. AeroCadets grow the community and get early access.
+            AeroCaptains feed the data. AeroCadets build the community. Both earn founding status, but only AeroCaptains decide whether your region is on the map when AeroSky goes live.
           </p>
         </header>
 
@@ -430,7 +485,7 @@ function CommunityPathwaysSection({ metrics }: CommunityPathwaysSectionProps) {
                   <div className="h-full rounded-full bg-orange-400 transition-all duration-1000" style={{ width: `${captainProgress}%` }} />
                 </div>
                 <p className="text-[10px] font-mono text-amber-400 font-bold mt-2">
-                  {captainRemaining > 0 ? `${captainRemaining} more founding hosts needed for launch.` : 'Founding target reached. Applications remain open.'}
+                  {captainRemaining > 0 ? `${captainRemaining} founding stations still needed before go-live.` : 'Founding target reached. Applications remain open.'}
                 </p>
               </div>
 
@@ -609,7 +664,7 @@ function CommunityPathwaysSection({ metrics }: CommunityPathwaysSectionProps) {
                   <div className="mt-2 pt-3 border-t border-white/5 flex items-center justify-between">
                     <span className="text-[11px] text-sky-200/70">Private Dashboard:</span>
                     <Link to={`/member/${assignedCadetSlug || assignedCadetNum}`} className="text-[11px] font-mono font-bold text-sky-400 hover:text-sky-300 flex items-center gap-0.5">
-                      aerosky.ai/member/{assignedCadetSlug || assignedCadetNum} <ArrowRight size={8} />
+                      Open your dashboard <ArrowRight size={8} />
                     </Link>
                   </div>
                 </div>
@@ -679,23 +734,23 @@ function AeroCaptainProgramSection() {
   const reasons = [
     {
       icon: <Radar size={20} />,
-      title: "Put Your Region on the Map",
-      desc: "At launch, AeroSky can only show aircraft where a host is receiving. Your station decides whether your city and nearby airports are covered."
-    },
-    {
-      icon: <BarChart3 size={20} />,
-      title: "Contribute to Aviation Research",
-      desc: "Provide high-fidelity flight data to help local researchers, spotters, and developers optimize routes and airport operations."
+      title: "Put Your City on the Map",
+      desc: "At go-live, AeroSky only shows aircraft where a host is receiving. Your station decides whether your city and its airports are covered on day one."
     },
     {
       icon: <Award size={20} />,
-      title: "Earn Recognition & Rewards",
-      desc: "Receive permanent Hall of Fame status, active range badges, and priority eligibility for future hardware distributions."
+      title: "Founding Status, Before Launch Only",
+      desc: "Founding AeroCaptain badge, permanent Hall of Fame listing, and Platinum access for active hosts. It closes when AeroSky goes live."
+    },
+    {
+      icon: <BarChart3 size={20} />,
+      title: "Already Feeding? Add AeroSky",
+      desc: "Running a receiver for another flight tracker? Most setups can feed several networks at once, so adding AeroSky takes minutes."
     },
     {
       icon: <Zap size={20} />,
-      title: "Easy to Get Started",
-      desc: "No RF experience needed. A Raspberry Pi, an RTL-SDR dongle, and an antenna are enough, and we guide you through setup."
+      title: "No Experience Needed",
+      desc: "A Raspberry Pi, an RTL-SDR dongle, and an antenna are all it takes. We walk you through setup, start to finish."
     }
   ];
 
@@ -717,21 +772,21 @@ function AeroCaptainProgramSection() {
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-saffron/20 bg-saffron/[0.04] text-saffron text-[10px] font-mono font-bold tracking-widest uppercase mb-4">
-                <Radio size={12} className="text-amber-400 animate-pulse" /> Ground Station Hosting
+                <Radio size={12} className="text-amber-400 animate-pulse" /> The Network Starts With You
               </div>
               <h2 className="text-2xl sm:text-4xl font-bold text-white mb-3">Become an AeroCaptain</h2>
               <p className="text-sm text-sky-200/70 mb-4 leading-relaxed">
-                AeroCaptains are the foundation of AeroSky. Flight tracking needs receivers on the ground: every aircraft position on our platform will come from an ADS-B station hosted by a community member. Without AeroCaptains there is no map, which is why we are onboarding hosts now, ahead of our Q1 2027 launch.
+                Flight tracking runs on receivers, not promises. Every aircraft position on the AeroSky map will come from an ADS-B ground station hosted by an AeroCaptain. That's why we're building the feeder network first, and why AeroSky goes live in Q1 2027 only when that network is ready.
               </p>
               <p className="text-xs text-sky-200/50 mb-6 leading-relaxed">
-                Each new station extends coverage over its area, closing low-altitude blind spots around regional airports and corridors that no single operator can cover alone.
+                One well-placed station can pick up aircraft hundreds of kilometres away. Together, AeroCaptains close the low-altitude blind spots around regional airports and corridors that no single operator can cover alone.
               </p>
               <Link
                 to="/aerocaptains#apply"
                 onClick={() => trackEvent('hero_become_aerocaptain_clicked', { page: '/' })}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-black font-bold text-sm transition-all hover:shadow-[0_0_20px_rgba(255,153,51,0.3)] hover:-translate-y-0.5 cursor-pointer bg-gradient-to-br from-saffron to-gold"
               >
-                Apply to Become an AeroCaptain <ArrowRight size={14} />
+                Secure Founding AeroCaptain Status <ArrowRight size={14} />
               </Link>
             </div>
 
@@ -870,7 +925,7 @@ function CoverageRoadmapSection({ metrics }: CoverageRoadmapSectionProps) {
   const phases = [
     { stage: 'Phase 1', title: 'Founding Ground Stations', desc: 'Onboarding founding AeroCaptains to build the receiver network the platform depends on.', active: true },
     { stage: 'Phase 2', title: 'Coverage Expansion', desc: 'Distributing ADS-B kits to hosts in critical flight corridors.' },
-    { stage: 'Phase 3 · Target Q1 2027', title: 'Platform Launch', desc: 'Public launch of the live flight map, powered by AeroCaptain ground stations.' },
+    { stage: 'Phase 3 · Q1 2027', title: 'Live Flight Tracking Goes Public', desc: 'Public launch of the live flight map, powered by AeroCaptain ground stations.' },
     { stage: 'Phase 4', title: 'Airspace Intelligence', desc: 'Historical route analysis, arrival analytics, and weather overlays.' },
     { stage: 'Phase 5', title: 'Developer Ecosystem', desc: 'Open-source telemetry decoders and low-latency API access.' },
   ];
@@ -880,13 +935,13 @@ function CoverageRoadmapSection({ metrics }: CoverageRoadmapSectionProps) {
       <div className="max-w-6xl mx-auto">
         <header className="text-center mb-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/[0.06] text-[11px] font-mono font-bold tracking-widest text-sky-200/60 uppercase mb-4">
-            <Target size={12} className="text-saffron" /> Network Vision & Roadmap
+            <Target size={12} className="text-saffron" /> Road to Go-Live
           </div>
           <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight mb-3">
-            Building India's Coverage Network
+            From Pre-Launch to Live Flight Tracking
           </h2>
           <p className="text-sky-200/60 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
-            The live map goes public in Q1 2027, and it will cover the regions where AeroCaptains are hosting ground stations by then. The more hosts join now, the more of India is covered on day one.
+            AeroSky goes live in Q1 2027 with coverage wherever AeroCaptains are feeding. Every station that joins before then is on the map from day one.
           </p>
         </header>
 
@@ -945,10 +1000,10 @@ function CoverageRoadmapSection({ metrics }: CoverageRoadmapSectionProps) {
         <div id="readiness" className="scroll-mt-20 mt-12 glass rounded-3xl p-6 border border-white/[0.05]">
           <div className="flex items-center gap-2 mb-6">
             <Target size={16} className="text-saffron animate-pulse" />
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider">Launch Readiness · Target Q1 2027</h3>
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider">Go-Live Readiness · Q1 2027</h3>
           </div>
           <p className="text-xs text-sky-200/60 leading-relaxed mb-6 -mt-3">
-            Ground stations are the critical metric: launch coverage depends on how many AeroCaptains are online.{' '}
+            Ground stations are the launch gate: AeroSky goes live when the AeroCaptain feeder network is ready.{' '}
             <Link to="/aerocaptains#apply" className="text-amber-400 hover:text-amber-300 font-bold">Host a ground station →</Link>
           </p>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-6">

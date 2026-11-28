@@ -45,9 +45,9 @@ if (!STRAPI_API_KEY) {
 const siteSettingsData = {
   siteName: "AeroSky",
   tagline: "Community-powered airspace intelligence for India.",
-  heroTitle: "Community-Powered|Airspace|Intelligence",
-  heroSubtitle: "AeroSky is India's community-powered flight tracking platform, launching in Q1 2027. Every aircraft on our map will come from ground stations hosted by AeroCaptains, so the network can only go live where people host one. Host a receiver to put your region on the map, or join as an AeroCadet for early access.",
-  announcementBanner: "Airspace Grid Onboarding",
+  heroTitle: "Your Rooftop.|India's Skies.|Live Q1 2027.",
+  heroSubtitle: "AeroSky is India's new live flight tracker, launching in Q1 2027. Every aircraft on our map will be tracked by an ADS-B feeder hosted by our community, so launch depends on one thing: AeroCaptains. Host a ground station, feed real flight data, and secure Founding AeroCaptain status before we go live.",
+  announcementBanner: "PRE-LAUNCH · LIVE FLIGHT TRACKING FROM Q1 2027",
   discordInviteUrl: "https://discord.gg/aerosky",
   communityUrl: "https://aerosky.ai/community",
   newsletterCta: "India Airspace Report",
