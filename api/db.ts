@@ -4,7 +4,7 @@ import {
   buildAeroCaptainEmail,
   buildAeroCadetEmail,
   buildAdminAlertEmail
-} from './emailTemplates';
+} from './emailTemplates.js';
 
 const DATABASE_URL = process.env.DATABASE_URL || '';
 const SMTP_CONNECTION_URI = process.env.SMTP_CONNECTION_URI || '';
