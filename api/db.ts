@@ -7,6 +7,20 @@ import {
 } from './emailTemplates.js';
 
 const DATABASE_URL = process.env.DATABASE_URL || '';
+function getNeonAuthUrl(): string {
+  const configured = (process.env.NEON_AUTH_URL || process.env.VITE_NEON_AUTH_URL || '').trim().replace(/\/+$/, '');
+  if (configured) return configured;
+  if (!DATABASE_URL) return '';
+  try {
+    const u = new URL(DATABASE_URL);
+    const cleanHost = u.hostname.replace('-pooler.', '.');
+    const authHost = cleanHost.replace(/^([^.]+)\./, '$1.neonauth.');
+    const dbName = u.pathname.replace(/^\//, '') || 'neondb';
+    return `https://${authHost}/${dbName}/auth`;
+  } catch {
+    return '';
+  }
+}
 const SMTP_CONNECTION_URI = process.env.SMTP_CONNECTION_URI || '';
 const SMTP_FROM_NAME = process.env.SMTP_FROM_NAME || 'AeroSky Support';
 const SMTP_FROM_ADDRESS = process.env.SMTP_FROM_ADDRESS || 'support@aerosky.ai';
@@ -711,6 +725,47 @@ export default async function handler(req: any, res: any) {
           return res.status(401).json({ verified: false, error: 'Incorrect email address for this Founding ID.' });
         }
         return res.status(200).json(result);
+      }
+
+      case 'admin-signin': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+        if (isServerRateLimited(`signin:${clientIp}`, 10, 15 * 60 * 1000)) {
+          return res.status(429).json({ error: 'Too many sign-in attempts. Please wait 15 minutes.' });
+        }
+        const email = req.body?.email;
+        const password = typeof req.body?.password === 'string' ? req.body.password : '';
+        if (!isValidEmail(email) || !password) {
+          return res.status(400).json({ error: 'Valid email and password are required.' });
+        }
+        const authUrl = getNeonAuthUrl();
+        if (!authUrl) {
+          return res.status(500).json({ error: 'Authentication service not configured.' });
+        }
+        const authRes = await fetch(`${authUrl}/sign-in/email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: 'http://localhost:3100' },
+          body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+        });
+        const authData = await authRes.json().catch(() => ({}));
+        if (!authRes.ok || !authData.token) {
+          return res.status(authRes.status === 429 ? 429 : 401).json({
+            error: authData.message || authData.error || 'Invalid email or password.',
+          });
+        }
+        return res.status(200).json({ token: authData.token, user: authData.user });
+      }
+
+      case 'admin-signout': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+        const authUrl = getNeonAuthUrl();
+        const authHeader = req.headers?.authorization || req.headers?.Authorization || '';
+        if (authUrl && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+          await fetch(`${authUrl}/sign-out`, {
+            method: 'POST',
+            headers: { Authorization: authHeader, Origin: 'http://localhost:3100' },
+          }).catch(() => {});
+        }
+        return res.status(200).json({ success: true });
       }
 
       case 'admin-overview': {

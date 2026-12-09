@@ -6,8 +6,7 @@ import {
 import SEO from '../components/SEO';
 import { LaunchMetrics } from '../utils/db';
 
-const NEON_AUTH_URL = (import.meta.env.VITE_NEON_AUTH_URL || '').replace(/\/+$/, '');
-const TOKEN_STORAGE_KEY = 'aerosky_neon_auth_token';
+const TOKEN_STORAGE_KEY = 'aerosky_admin_session_token';
 
 interface AdminUser {
   id: string;
@@ -141,21 +140,16 @@ const AdminDashboard: React.FC = () => {
     e.preventDefault();
     setAuthError('');
 
-    if (!NEON_AUTH_URL) {
-      setAuthError('VITE_NEON_AUTH_URL is not configured.');
-      return;
-    }
-
     setAuthLoading(true);
     try {
-      const res = await fetch(`${NEON_AUTH_URL}/sign-in/email`, {
+      const res = await fetch('/api/db', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password }),
+        body: JSON.stringify({ action: 'admin-signin', email: email.trim(), password }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.token) {
-        throw new Error(data.message || data.error || 'Invalid email or password.');
+        throw new Error(data.error || data.message || 'Invalid email or password.');
       }
       sessionStorage.setItem(TOKEN_STORAGE_KEY, data.token);
       setToken(data.token);
@@ -176,11 +170,15 @@ const AdminDashboard: React.FC = () => {
     setSubscribers([]);
     setEventRegistrations([]);
     setMetrics(null);
-    if (NEON_AUTH_URL && currentToken) {
+    if (currentToken) {
       try {
-        await fetch(`${NEON_AUTH_URL}/sign-out`, {
+        await fetch('/api/db', {
           method: 'POST',
-          headers: { Authorization: `Bearer ${currentToken}` },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${currentToken}`,
+          },
+          body: JSON.stringify({ action: 'admin-signout' }),
         });
       } catch {
         // Ignore network errors on sign-out cleanup
