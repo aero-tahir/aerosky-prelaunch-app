@@ -5,7 +5,7 @@ import { TowerControl } from 'lucide-react';
 import { FLIGHT_MARKERS, AIRPORTS } from '../data';
 
 const MAPBOX_ACCESS_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
-const MAPBOX_STYLE = 'mapbox://styles/mapbox/streets-v12';
+const MAPBOX_STYLE = 'mapbox://styles/mapbox/dark-v11';
 
 interface Props {
   className?: string;
@@ -16,14 +16,15 @@ interface Props {
 
 const MapBackground: React.FC<Props> = ({
   className = 'w-full h-full absolute inset-0 z-0',
-  longitude = 73,
-  latitude = 21.5,
-  zoom = 4.2,
+  longitude = 65,
+  latitude = 22,
+  zoom = 4.1,
 }) => {
   return (
-    <div className={className} aria-hidden="true">
+    <div className={className} style={{ filter: 'brightness(1.25) contrast(1.1)' }} aria-hidden="true">
       <Map
         mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
+        projection="mercator"
         initialViewState={{
           longitude,
           latitude,

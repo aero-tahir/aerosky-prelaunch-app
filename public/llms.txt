@@ -2,7 +2,7 @@
 
 > India's Skies. Our Network. AeroSky is building India's community-powered airspace intelligence network through a distributed ecosystem of ADS-B ground receiver stations hosted by contributors across India.
 
-AeroSky is an initiative by AeroLytics Intelligence (Pune, India). The platform is currently in pre-launch onboarding, with the full flight tracking intelligence platform targeted for Q1 2027.
+AeroSky is an initiative by [AeroLytics Intelligence Pvt Ltd](https://aerolytics.in) (Pune, India). The platform is currently in pre-launch onboarding, with the full flight tracking intelligence platform targeted for Q1 2027.
 
 ## Core Terminology
 - **AeroSky**: The overall platform and airspace intelligence initiative.

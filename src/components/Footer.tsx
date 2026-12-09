@@ -119,7 +119,16 @@ const Footer: React.FC = () => {
         {/* Bottom Bar */}
         <div className="border-t border-white/5 pt-4 flex flex-col md:flex-row justify-between items-center gap-3">
           <p className="text-xs text-sky-200/80">
-            {siteSettings.footerCopyright || "© 2026 AeroSky · An AeroLytics Intelligence initiative. All rights reserved."}
+            © 2026 AeroSky -{' '}
+            <a
+              href="https://aerolytics.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sky-100 hover:text-amber-400 underline underline-offset-2 transition-colors"
+            >
+              AeroLytics Intelligence Pvt Ltd
+            </a>
+            . All rights reserved.
           </p>
           <span className="text-xs text-sky-200/75 font-mono">Target Launch · Q1 2027 · Pune, India</span>
         </div>

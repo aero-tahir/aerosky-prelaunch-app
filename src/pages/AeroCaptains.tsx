@@ -321,14 +321,14 @@ const AeroCaptains: React.FC = () => {
               <Antenna size={12} /> FOUNDING AEROCAPTAIN PROGRAM · APPLICATIONS OPEN
             </div>
 
-            <h1 className="text-4xl sm:text-5xl xl:text-[3.4rem] font-bold tracking-tight leading-[1.06] mb-3 text-white">
+            <h1 className="text-[clamp(1.75rem,6.5vw,3.4rem)] font-bold tracking-tight leading-[1.08] mb-3 text-white">
               Become a Founding{' '}
               <span className="bg-gradient-to-r from-saffron via-amber-400 to-gold bg-clip-text text-transparent">
                 AeroCaptain.
               </span>
             </h1>
 
-            <p className="text-xl sm:text-2xl font-semibold text-cyan-200/90 mb-5">
+            <p className="text-lg sm:text-2xl font-semibold text-cyan-200/90 mb-5">
               Help Build India's Airspace Intelligence Network.
             </p>
 
@@ -346,16 +346,16 @@ const AeroCaptains: React.FC = () => {
               <a
                 href="#apply"
                 onClick={() => trackEvent('aerocaptain_hero_cta_clicked', { trigger: 'hero_primary', page: '/aerocaptains' })}
-                className="flex-1 px-5 py-3.5 rounded-xl text-black font-bold text-sm text-center transition-all hover:shadow-[0_0_24px_rgba(255,153,51,0.3)] flex items-center justify-center gap-2 bg-gradient-to-br from-saffron to-gold"
+                className="flex-1 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl text-black font-bold text-xs sm:text-sm whitespace-nowrap text-center transition-all hover:shadow-[0_0_24px_rgba(255,153,51,0.3)] flex items-center justify-center gap-2 bg-gradient-to-br from-saffron to-gold"
               >
-                <Radio size={16} /> Apply to Become an AeroCaptain
+                <Radio size={15} className="shrink-0" /> Apply to Become an AeroCaptain
               </a>
               <a
                 href="#ground-station-setup"
                 onClick={() => trackEvent('hardware_guide_viewed', { trigger: 'hero_secondary', page: '/aerocaptains' })}
-                className="flex-1 px-5 py-3.5 rounded-xl border border-cyan-400/25 bg-cyan-500/10 hover:bg-cyan-500/15 text-sm font-bold text-cyan-200 transition-all flex items-center justify-center gap-2"
+                className="flex-1 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl border border-cyan-400/25 bg-cyan-500/10 hover:bg-cyan-500/15 text-xs sm:text-sm font-bold text-cyan-200 whitespace-nowrap transition-all flex items-center justify-center gap-2"
               >
-                Explore Ground Station Setup <ArrowRight size={15} />
+                Explore Ground Station Setup <ArrowRight size={14} className="shrink-0" />
               </a>
             </div>
 

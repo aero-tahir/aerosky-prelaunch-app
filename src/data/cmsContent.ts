@@ -19,7 +19,7 @@ export const STATIC_SITE_SETTINGS: StrapiSiteSettings = {
   primaryCtaLink: '/aerocaptains#apply',
   secondaryCtaText: 'Join as an AeroCadet',
   secondaryCtaLink: '#pathways',
-  footerCopyright: '© 2026 AeroSky · An AeroLytics Intelligence initiative. All rights reserved.',
+  footerCopyright: '© 2026 AeroSky - AeroLytics Intelligence Pvt Ltd. All rights reserved.',
   defaultSeoTitle: "AeroSky | India's Community-Powered Airspace Intelligence Network",
   defaultSeoDescription:
     "AeroSky is building India's community-powered airspace intelligence network. Host an ADS-B ground receiver station as a Founding AeroCaptain or join as an AeroCadet.",

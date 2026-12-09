@@ -64,7 +64,7 @@ function wrapEmailLayout(opts: {
                 ${escapeHtml(tagline)}
               </div>
               <div style="font-size:11px;color:#64748b;line-height:1.5;">
-                &copy; 2026 AeroSky &middot; An AeroLytics Intelligence initiative.<br />
+                &copy; 2026 AeroSky - <a href="https://aerolytics.in" style="color:#94a3b8;text-decoration:underline;">AeroLytics Intelligence Pvt Ltd</a>.<br />
                 Questions? Contact <a href="mailto:support@aerosky.ai" style="color:#38bdf8;text-decoration:none;">support@aerosky.ai</a>
               </div>
             </td>

@@ -88,7 +88,8 @@ const Home: React.FC = () => {
           description: "India's community-powered airspace intelligence network.",
           parentOrganization: {
             '@type': 'Organization',
-            name: 'AeroLytics Intelligence'
+            name: 'AeroLytics Intelligence Pvt Ltd',
+            url: 'https://aerolytics.in'
           },
           sameAs: [
             'https://linkedin.com/company/aerolyticsai',
@@ -151,9 +152,8 @@ function HeroSection() {
       {/* Background: Static Map */}
       <div className="absolute inset-0 z-0">
         <Suspense fallback={<div className="hidden md:block w-full h-full bg-[#020617]" />}>
-          <MapBackground className="hidden md:block w-full h-full" longitude={72.5} latitude={21.5} zoom={4.2} />
+          <MapBackground className="hidden md:block w-full h-full" longitude={65} latitude={22} zoom={4.1} />
         </Suspense>
-        <div className="absolute inset-0 z-10 pointer-events-none bg-[#020617]/30" />
         <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#020617] via-[#020617]/88 via-40% to-transparent" />
         <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-b from-[#020617]/40 via-transparent to-[#020617]/90" />
       </div>
@@ -170,14 +170,14 @@ function HeroSection() {
       <div className="relative z-20 w-full px-4 sm:px-6 md:px-10 lg:px-20 pt-24 pb-12 md:pt-24 md:pb-12">
         <div className="w-full max-w-2xl">
           <div
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-saffron/30 bg-saffron/[0.08] text-saffron text-[11px] font-mono font-bold tracking-[0.15em] mb-4 animate-slide-up"
+            className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full border border-saffron/30 bg-saffron/[0.08] text-saffron text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] sm:tracking-[0.15em] mb-4 animate-slide-up"
             style={{ animationDelay: '50ms' }}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-saffron animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-saffron animate-pulse shrink-0" />
             {bannerText}
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-bold text-white tracking-tight leading-[1.08] mb-5 animate-slide-up delay-150">
+          <h1 className="text-[clamp(1.75rem,7vw,3.75rem)] font-bold text-white tracking-tight leading-[1.1] mb-4 sm:mb-5 animate-slide-up delay-150">
             {titleText.split('|').map((part, index) => (
               <span
                 key={index}
@@ -207,16 +207,16 @@ function HeroSection() {
             <Link
               to={cta1Link}
               onClick={() => trackEvent('aerocaptain_cta_clicked', { trigger: 'hero', page: '/' })}
-              className="flex-1 px-5 py-3.5 rounded-xl text-black font-bold text-sm transition-all hover:shadow-[0_0_20px_rgba(255,153,51,0.3)] hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer bg-gradient-to-br from-saffron to-gold"
+              className="flex-1 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl text-black font-bold text-xs sm:text-sm whitespace-nowrap transition-all hover:shadow-[0_0_20px_rgba(255,153,51,0.3)] hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer bg-gradient-to-br from-saffron to-gold"
             >
-              <Radio size={16} /> {cta1Text}
+              <Radio size={15} className="shrink-0" /> {cta1Text}
             </Link>
             <a
               href={cta2Link}
               onClick={() => trackEvent('aerocadet_registration_started', { trigger: 'hero', page: '/' })}
-              className="flex-1 px-5 py-3.5 rounded-xl border border-cyan-400/25 bg-cyan-500/10 hover:bg-cyan-500/15 text-sm font-bold text-cyan-200 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+              className="flex-1 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl border border-cyan-400/25 bg-cyan-500/10 hover:bg-cyan-500/15 text-xs sm:text-sm font-bold text-cyan-200 whitespace-nowrap transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2 shadow-sm cursor-pointer"
             >
-              <Users size={16} /> {cta2Text}
+              <Users size={15} className="shrink-0" /> {cta2Text}
             </a>
           </div>
 
