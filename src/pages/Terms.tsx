@@ -172,9 +172,9 @@ const Terms: React.FC = () => {
             {/* Dynamic TOC */}
             {headings.length > 0 && (
               <div className="space-y-3 hidden lg:block">
-                <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-sky-200/70">
+                <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest text-sky-200/70">
                   On this page
-                </h3>
+                </h2>
                 <nav className="flex flex-col gap-2 border-l border-white/5 pl-3">
                   {headings.map((h) => (
                     <button
@@ -195,9 +195,9 @@ const Terms: React.FC = () => {
 
             {/* Key Takeaways */}
             <div className="glass p-5 rounded-2xl border border-white/[0.05] bg-white/[0.01]">
-              <h3 className="text-xs font-bold text-white mb-3 flex items-center gap-1.5">
+              <h2 className="text-xs font-bold text-white mb-3 flex items-center gap-1.5">
                 <Info size={14} className="text-amber-400" /> Key Takeaways
-              </h3>
+              </h2>
               <ul className="space-y-3 text-[11px] text-sky-200/60 leading-relaxed font-sans">
                 {TAKEAWAYS.map((t, idx) => (
                   <li key={idx} className="flex gap-2 items-start">
@@ -210,17 +210,17 @@ const Terms: React.FC = () => {
           </aside>
 
           {/* Right Column - Main Content */}
-          <main className="lg:col-span-3">
+          <div className="lg:col-span-3">
             <div className="glass rounded-3xl p-6 sm:p-10 border border-white/[0.06] shadow-[0_4px_30px_rgba(0,0,0,0.2)] bg-sky-950/20 backdrop-blur-md">
               <Markdown content={page.content} />
             </div>
 
             <div className="mt-8 text-center">
               <p className="text-xs font-mono text-sky-200/30">
-                AeroLytics Legal & compliance services. All rights reserved.
+                AeroLytics Legal and Compliance Services. All rights reserved.
               </p>
             </div>
-          </main>
+          </div>
         </div>
       </div>
     </div>

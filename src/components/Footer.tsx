@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Plane, Twitter, Linkedin, Send, MessageCircle } from 'lucide-react';
+import { Plane, Twitter, Linkedin, Instagram } from 'lucide-react';
 import { useSiteSettings } from '../context/CMSContext';
 
 
 const Footer: React.FC = () => {
   const siteSettings = useSiteSettings();
   return (
-    <footer role="contentinfo" className="relative z-0 border-t border-white/5 bg-black/40 backdrop-blur-xl py-8 sm:py-12 px-4 sm:px-6 md:px-12 lg:px-24" aria-label="AeroSky Footer">
+    <footer role="contentinfo" className="relative z-0 border-t border-white/5 bg-black/40 backdrop-blur-xl py-8 sm:py-12 pb-20 lg:pb-12 px-4 sm:px-6 md:px-12 lg:px-24" aria-label="AeroSky Footer">
       <div className="max-w-[1400px] mx-auto">
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 mb-10">
           {/* Brand */}
@@ -16,8 +16,8 @@ const Footer: React.FC = () => {
               <Plane size={22} className="text-saffron rotate-[-45deg]" />
               <span className="text-xl font-bold tracking-tighter text-white">AeroSky</span>
             </div>
-            <p className="text-sm text-sky-200/60 leading-relaxed mb-4">
-              Building India's community-powered airspace intelligence platform.
+            <p className="text-sm text-sky-200/80 leading-relaxed mb-4">
+              India's Community-Powered Airspace Intelligence Network.
             </p>
 
             {/* Social Media Links */}
@@ -41,22 +41,13 @@ const Footer: React.FC = () => {
                 <Linkedin size={18} />
               </a>
               <a
-                href="https://t.me/AeroLyticsAI"
+                href="https://instagram.com/AeroLyticsAI"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sky-200/70 hover:text-amber-400 transition-colors"
-                aria-label="Telegram"
+                aria-label="Instagram"
               >
-                <Send size={18} />
-              </a>
-              <a
-                href={siteSettings.discordInviteUrl || 'https://discord.gg/aerosky'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sky-200/70 hover:text-amber-400 transition-colors"
-                aria-label="Discord"
-              >
-                <MessageCircle size={18} />
+                <Instagram size={18} />
               </a>
             </div>
 
@@ -64,7 +55,7 @@ const Footer: React.FC = () => {
               <div className="w-3 h-3 rounded-sm bg-saffron" />
               <div className="w-3 h-3 rounded-sm bg-white" />
               <div className="w-3 h-3 rounded-sm bg-india-green" />
-              <span className="text-xs text-sky-300/50 font-mono ml-1">PROUDLY INDIAN</span>
+              <span className="text-xs text-sky-300/60 font-mono ml-1">PROUDLY BUILT IN INDIA</span>
             </div>
           </div>
 
@@ -79,7 +70,7 @@ const Footer: React.FC = () => {
                 { label: 'About', to: '/about' },
               ].map((item) => (
                 <li key={item.label}>
-                  <Link to={item.to} className="text-sm text-sky-200/60 hover:text-amber-400 transition-colors">
+                  <Link to={item.to} className="text-sm text-sky-200/80 hover:text-amber-400 transition-colors">
                     {item.label}
                   </Link>
                 </li>
@@ -92,13 +83,12 @@ const Footer: React.FC = () => {
             <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-3">Community</h3>
             <ul className="space-y-1.5">
               {[
-                { label: 'Insights', to: '/insights' },
-                { label: 'Community Hub', to: '/community' },
+                { label: 'Academy', to: '/insights' },
                 { label: 'Hall of Fame', to: '/aerocaptains/hall-of-fame' },
                 { label: 'Platform Readiness', to: '/#readiness' },
               ].map((item) => (
                 <li key={item.label}>
-                  <Link to={item.to} className="text-sm text-sky-200/60 hover:text-amber-400 transition-colors">
+                  <Link to={item.to} className="text-sm text-sky-200/80 hover:text-amber-400 transition-colors">
                     {item.label}
                   </Link>
                 </li>
@@ -106,9 +96,9 @@ const Footer: React.FC = () => {
             </ul>
           </nav>
 
-          {/* Legal & Support */}
+          {/* Legal and Support */}
           <nav aria-label="Legal and Support">
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-3">Legal & Support</h3>
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-3">Legal and Support</h3>
             <ul className="space-y-1.5">
               {[
                 { label: 'Support Directory', to: '/support' },
@@ -117,7 +107,7 @@ const Footer: React.FC = () => {
                 { label: 'Cookie Policy', to: '/cookie-policy' },
               ].map((item) => (
                 <li key={item.label}>
-                  <Link to={item.to} className="text-sm text-sky-200/60 hover:text-amber-400 transition-colors">
+                  <Link to={item.to} className="text-sm text-sky-200/80 hover:text-amber-400 transition-colors">
                     {item.label}
                   </Link>
                 </li>
@@ -126,17 +116,12 @@ const Footer: React.FC = () => {
           </nav>
         </div>
 
-        {/* Educational Use Notice */}
-        <div className="border-t border-white/5 pt-6 text-xs text-sky-200/50 leading-relaxed">
-          AeroSky is a community-driven flight data research initiative. Airspace intelligence data published on this platform is intended solely for educational, research, and hobbyist purposes. Do not use this data for flight navigation, air traffic control, or any operational aviation safety decisions.
-        </div>
-
         {/* Bottom Bar */}
-        <div className="pt-4 flex flex-col md:flex-row justify-between items-center gap-3">
-          <p className="text-xs text-sky-200/60">
-            {siteSettings.footerCopyright || "© 2026 AeroSky - AeroLytics Intelligence Pvt. Ltd. | Made in India"}
+        <div className="border-t border-white/5 pt-4 flex flex-col md:flex-row justify-between items-center gap-3">
+          <p className="text-xs text-sky-200/80">
+            {siteSettings.footerCopyright || "© 2026 AeroSky · An AeroLytics Intelligence initiative. All rights reserved."}
           </p>
-          <span className="text-xs text-sky-200/50 font-mono">Pre-Launch • Pune, India</span>
+          <span className="text-xs text-sky-200/75 font-mono">Target Launch · Q1 2027 · Pune, India</span>
         </div>
       </div>
     </footer>

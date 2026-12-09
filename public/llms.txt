@@ -1,0 +1,24 @@
+# AeroSky
+
+> India's Skies. Our Network. AeroSky is building India's community-powered airspace intelligence network through a distributed ecosystem of ADS-B ground receiver stations hosted by contributors across India.
+
+AeroSky is an initiative by AeroLytics Intelligence (Pune, India). The platform is currently in pre-launch onboarding, with the full flight tracking intelligence platform targeted for Q1 2027.
+
+## Core Terminology
+- **AeroSky**: The overall platform and airspace intelligence initiative.
+- **Founding AeroCaptain**: A contributor who applies to host and operate a 1090 MHz ADS-B ground receiver station (new DIY RTL-SDR + Raspberry Pi setup or compatible existing multi-feed receiver).
+- **Founding AeroCadet**: An aviation enthusiast, student pilot, spotter, or engineer participating in the community without operating receiver hardware.
+- **Ground Receiver Station**: An ADS-B 1090 MHz receiving setup (antenna, RTL-SDR, Raspberry Pi / SBC running readsb or dump1090-fa).
+
+## Primary Pages
+- [Home](https://aerosky.ai/): Overview of AeroSky, Founding AeroCaptain & AeroCadet pathways, ground station hosting, roadmap, and network progress.
+- [Become a Founding AeroCaptain](https://aerosky.ai/aerocaptains): 5-step ground station host application, hardware requirements, multi-feeding compatibility, and 16-question FAQ.
+- [Coverage Vision](https://aerosky.ai/coverage): Priority airport targets and regional airspace coverage gaps across India.
+- [AeroSky Academy](https://aerosky.ai/insights): Educational guides on ADS-B, 1090 MHz reception, and DIY RTL-SDR ground stations.
+- [About AeroSky](https://aerosky.ai/about): Mission, architecture, and AeroLytics Intelligence background.
+- [Support & Contact](https://aerosky.ai/support): Official contact channels (support@aerosky.ai, press@aerosky.ai, partners@aerosky.ai, security@aerosky.ai, contact@aerosky.ai).
+
+## Official Channels
+- LinkedIn: https://linkedin.com/company/aerolyticsai
+- Instagram: https://instagram.com/AeroLyticsAI
+- X (Twitter): https://x.com/AeroLyticsAI

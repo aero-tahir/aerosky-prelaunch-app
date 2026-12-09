@@ -297,6 +297,42 @@ body {
   }
 }
 
+/* ═══════════════════════════════════════════
+   ROUTE TRANSITION & REDUCED MOTION
+   ═══════════════════════════════════════════ */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-page-enter,
+  .animate-pulse,
+  .animate-pulse-glow,
+  .animate-fade-in-up,
+  .animate-fade-in,
+  .animate-signal-ring,
+  .animate-slide-up {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 .section-hero {
   padding-top: 5rem; /* py-20 */
   padding-bottom: 4rem;
@@ -323,5 +359,41 @@ body {
   .section-hero {
     padding-left: 6rem;
     padding-right: 6rem;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   ROUTE TRANSITION & REDUCED MOTION
+   ═══════════════════════════════════════════ */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-page-enter,
+  .animate-pulse,
+  .animate-pulse-glow,
+  .animate-fade-in-up,
+  .animate-fade-in,
+  .animate-signal-ring,
+  .animate-slide-up {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

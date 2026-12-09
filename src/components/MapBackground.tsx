@@ -1,11 +1,11 @@
 import React from 'react';
-import Map, { Marker } from 'react-map-gl/maplibre';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import Map, { Marker } from 'react-map-gl/mapbox';
+import 'mapbox-gl/dist/mapbox-gl.css';
 import { TowerControl } from 'lucide-react';
 import { FLIGHT_MARKERS, AIRPORTS } from '../data';
 
-const OLA_API_KEY = import.meta.env.VITE_OLA_MAP_API_KEY || '';
-const OLA_STYLE_URL = `https://api.olamaps.io/tiles/vector/v1/styles/default-dark-standard/style.json`;
+const MAPBOX_ACCESS_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
+const MAPBOX_STYLE = 'mapbox://styles/mapbox/dark-v11';
 
 interface Props {
   className?: string;
@@ -21,29 +21,23 @@ const MapBackground: React.FC<Props> = ({
   zoom = 4.0,
 }) => {
   return (
-    <div className={className}>
+    <div className={className} aria-hidden="true">
       <Map
+        mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
         initialViewState={{
           longitude,
           latitude,
           zoom,
         }}
         style={{ width: '100%', height: '100%' }}
-        mapStyle={OLA_STYLE_URL}
+        mapStyle={MAPBOX_STYLE}
         interactive={false}
         attributionControl={false}
-        transformRequest={(url: string) => {
-          if (url.includes('olamaps.io')) {
-            const separator = url.includes('?') ? '&' : '?';
-            return { url: `${url}${separator}api_key=${OLA_API_KEY}` };
-          }
-          return { url };
-        }}
       >
         {/* Airport markers */}
         {AIRPORTS.map((airport) => (
           <Marker key={airport.iata} longitude={airport.lng} latitude={airport.lat} anchor="center">
-            <div className="relative flex items-center justify-center">
+            <div className="relative w-7 h-7 flex items-center justify-center pointer-events-none">
               {/* Animated glow ring */}
               <div className="absolute w-5 h-5 rounded-full border border-blue-400/30 animate-signal-ring" />
               {/* Blue circle with white border + tower icon */}

@@ -6,13 +6,12 @@ import Schema from '../components/Schema';
 import { BadgeCard } from '../components/BadgeCard';
 import { ShareOverlay } from '../components/ShareOverlay';
 import { trackEvent } from '../utils/analytics';
-import { getMemberBySlugOrId } from '../utils/db';
+import { getMemberBySlugOrId, verifyMemberEmail } from '../utils/db';
 
 export const MemberDashboard: React.FC = () => {
   const { memberId } = useParams<{ memberId: string }>();
   const [member, setMember] = useState<{
     name: string;
-    email: string;
     role: 'cadet' | 'captain';
     serial: string;
     referralCount: number;
@@ -40,10 +39,9 @@ export const MemberDashboard: React.FC = () => {
         const found = await getMemberBySlugOrId(memberId);
         setMember(found);
         
-        // Check if already verified in session
         if (found) {
-          const sessionEmail = sessionStorage.getItem(`verified_member_email_${memberId}`);
-          if (sessionEmail && sessionEmail.toLowerCase() === found.email.toLowerCase()) {
+          const verifiedFlag = sessionStorage.getItem(`verified_member_${memberId}`);
+          if (verifiedFlag === '1') {
             setIsEmailVerified(true);
           }
         }
@@ -70,17 +68,21 @@ export const MemberDashboard: React.FC = () => {
   };
 
   
-  const handleVerifyEmail = (e: React.FormEvent) => {
+  const handleVerifyEmail = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!member) return;
+    if (!member || !memberId) return;
     
-    if (emailInput.trim().toLowerCase() === member.email.toLowerCase()) {
-      sessionStorage.setItem(`verified_member_email_${memberId}`, member.email);
+    const result = await verifyMemberEmail(memberId, emailInput.trim());
+    if (result.verified) {
+      if (result.member) {
+        setMember(result.member);
+      }
+      sessionStorage.setItem(`verified_member_${memberId}`, '1');
       setIsEmailVerified(true);
       setGateError('');
       trackEvent('member_dashboard_unlocked', { memberId });
     } else {
-      setGateError('Incorrect email address for this Founding ID.');
+      setGateError(result.error || 'Incorrect email address for this Founding ID.');
       trackEvent('member_dashboard_unlock_failed', { memberId });
     }
   };
@@ -99,8 +101,9 @@ if (loading) {
   if (!member) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#020617] px-4">
+        <SEO title="Member Not Found | AeroSky" noindex={true} />
         <div className="glass rounded-3xl p-8 max-w-md text-center border border-white/10">
-          <h2 className="text-xl font-bold text-white mb-2">Member Not Found</h2>
+          <h1 className="text-xl font-bold text-white mb-2">Member Not Found</h1>
           <p className="text-xs text-sky-200/60 mb-6">
             The founding membership identifier provided is invalid or does not exist. Join the cohort to claim your badge.
           </p>
@@ -265,12 +268,12 @@ if (loading) {
                   </div>
                   <div>
                     <div className="text-xs font-bold text-white leading-none font-sans">
-                      {isCadet ? 'Free Silver Subscription Upgrade' : 'Free Upgrade to Business API'}
+                      {isCadet ? 'Free Silver Tier Upgrade' : 'Free Platinum API Access'}
                     </div>
                     <div className="text-[9px] text-sky-200/50 mt-1 leading-normal font-sans">
                       {isCadet 
-                        ? 'Invite 3 friends to get premium historical data, 3D tracking, and custom alerts free for 1 year.' 
-                        : 'Invite 3 friends to unlock raw telemetry streams, higher API limits, and commercial integration.'}
+                        ? 'Invite 3 friends to get historical data, 3D tracking, and custom alerts free for 1 year at launch.' 
+                        : 'Invite 3 friends to unlock raw telemetry streams, priority API quotas, and early integration access.'}
                     </div>
                   </div>
                 </div>
@@ -278,7 +281,7 @@ if (loading) {
                 <div className="mt-3.5 pt-3.5 border-t border-white/5 text-center">
                   {member.referralCount >= 3 ? (
                     <span className="text-[10px] font-bold font-mono text-emerald-400 uppercase tracking-wider">
-                      ★ Reward Unlocked! Active at pre-launch checkout.
+                      ★ Reward Unlocked! Active at Q1 2027 launch.
                     </span>
                   ) : (
                     <span className="text-[10px] font-mono text-amber-400/80">
@@ -311,7 +314,7 @@ if (loading) {
                 </div>
                 <div>
                   <div className="text-xs font-bold text-white leading-tight font-sans">Founding Cohort Registered</div>
-                  <div className="text-[10px] text-sky-200/50 font-sans">You will receive flight-tracking reports and launch invitations at {member.email}.</div>
+                  <div className="text-[10px] text-sky-200/75 font-sans">You will receive flight-tracking reports and launch invitations at your registered email.</div>
                 </div>
               </div>
 
@@ -321,17 +324,15 @@ if (loading) {
                 </div>
                 <div className="flex-1 flex justify-between items-center">
                   <div>
-                    <div className="text-xs font-bold text-white leading-tight font-sans">Next Step: Join Discord</div>
-                    <div className="text-[10px] text-sky-200/70 font-sans">Estimated Time: 30 seconds</div>
+                    <div className="text-xs font-bold text-white leading-tight font-sans">Next Step: View Coverage Map</div>
+                    <div className="text-[10px] text-sky-200/70 font-sans">See priority airports across India</div>
                   </div>
-                  <a 
-                    href="https://discord.gg/aerosky" 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
+                  <Link 
+                    to="/coverage" 
                     className="px-3.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-[10px] font-mono font-bold text-white uppercase tracking-wider transition-colors cursor-pointer"
                   >
-                    Join
-                  </a>
+                    Explore
+                  </Link>
                 </div>
               </div>
             </div>

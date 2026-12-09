@@ -7,24 +7,23 @@ import { initClarity, initGTM, initGoogleVerification } from './utils/analytics'
 import { initDB } from './utils/db';
 import { CMSProvider } from './context/CMSContext';
 
-// Capture and persist referral code from URL parameter
+// Capture and persist validated referral code from URL parameter
 try {
   const params = new URLSearchParams(window.location.search);
   const ref = params.get('ref');
-  if (ref) {
+  if (ref && /^[a-zA-Z0-9_-]{1,50}$/.test(ref.trim())) {
     localStorage.setItem('aerosky_ref', ref.trim());
-    console.log(`[Referral] Saved attribution code: ${ref.trim()}`);
   }
 } catch (err) {
   console.error('[Referral] Failed to store query ref code:', err);
 }
 
-// Initialize growth scripts & database schema
+// Initialize growth scripts & local fallback store
 initClarity();
 initGTM();
 initGoogleVerification();
 initDB().catch(err => {
-  console.error('[Database] Failed to verify prelaunch schema:', err);
+  console.error('[Database] Failed to initialize local store:', err);
 });
 
 const rootElement = document.getElementById('root');

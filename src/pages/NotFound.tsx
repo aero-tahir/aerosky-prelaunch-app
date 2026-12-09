@@ -9,6 +9,7 @@ const NotFound: React.FC = () => {
       <SEO
         title="Page Not Found | AeroSky"
         description="The coordinates you requested do not map to active airspace paths. Return to your flight path."
+        noindex={true}
       />
       
       {/* Background glow effects */}

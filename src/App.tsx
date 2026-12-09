@@ -8,13 +8,13 @@ const AeroCaptains = lazy(() => import('./pages/AeroCaptains'));
 const HallOfFame = lazy(() => import('./pages/HallOfFame'));
 const Coverage = lazy(() => import('./pages/Coverage'));
 const Insights = lazy(() => import('./pages/Insights'));
-const Community = lazy(() => import('./pages/Community'));
 const About = lazy(() => import('./pages/About'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const CookiePolicy = lazy(() => import('./pages/CookiePolicy'));
 const Support = lazy(() => import('./pages/Support'));
 const MemberDashboard = lazy(() => import('./pages/MemberDashboard'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const Loading = () => (
@@ -36,7 +36,6 @@ const PageTracker: React.FC = () => {
     
     if (path === '/') eventName = 'home_page_viewed';
     else if (path === '/about') eventName = 'about_page_viewed';
-    else if (path === '/community') eventName = 'community_page_viewed';
     else if (path === '/coverage') eventName = 'coverage_page_viewed';
     else if (path === '/aerocaptains/hall-of-fame') eventName = 'hall_of_fame_viewed';
     else if (path === '/insights') eventName = 'insights_page_viewed';
@@ -65,13 +64,13 @@ const App: React.FC = () => (
         <Route path="coverage" element={<Coverage />} />
         <Route path="insights" element={<Insights />} />
         <Route path="insights/:slug" element={<Insights />} />
-        <Route path="community" element={<Community />} />
         <Route path="about" element={<About />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="terms" element={<Terms />} />
         <Route path="cookie-policy" element={<CookiePolicy />} />
         <Route path="support" element={<Support />} />
         <Route path="member/:memberId" element={<MemberDashboard />} />
+        <Route path="admin" element={<AdminDashboard />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

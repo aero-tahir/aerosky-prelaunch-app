@@ -6,10 +6,9 @@ import { useSiteSettings } from '../context/CMSContext';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
-  { to: '/community', label: 'Community' },
-  { to: '/aerocaptains', label: 'AeroCaptains', badge: 'Apply Now' },
+  { to: '/aerocaptains', label: 'AeroCaptains', badge: 'Apply' },
   { to: '/coverage', label: 'Coverage' },
-  { to: '/insights', label: 'Insights' },
+  { to: '/insights', label: 'Academy' },
   { to: '/about', label: 'About' },
 ];
 
@@ -78,7 +77,7 @@ const Navbar: React.FC = () => {
   }, [mobileOpen]);
 
   const ctaLink = siteSettings.primaryCtaLink || "/aerocaptains";
-  const ctaText = siteSettings.primaryCtaText || "Become an AeroCaptain";
+  const ctaText = siteSettings.primaryCtaText || "Become a Founding AeroCaptain";
 
   return (
     <>
@@ -100,7 +99,7 @@ const Navbar: React.FC = () => {
         <nav className="flex items-center justify-between px-4 sm:px-5 lg:px-8 py-2.5 max-w-[1400px] mx-auto" aria-label="Main navigation">
           {/* Left: Brand */}
           <div className="flex items-center gap-6">
-            <Link to="/" className="flex items-center gap-2 group" aria-label="AeroSky Home">
+            <Link to="/" className="flex items-center gap-2 group">
               <div className="relative w-7 h-7 flex items-center justify-center">
                 <div className="absolute inset-0 bg-gradient-to-br from-amber-500/20 to-orange-500/10 rounded-lg" />
                 <Plane className="text-amber-500 rotate-[-45deg] group-hover:rotate-[-30deg] transition-transform duration-500 relative z-10" size={16} />
@@ -109,8 +108,8 @@ const Navbar: React.FC = () => {
                 <span className="text-sm font-bold tracking-tight text-white leading-none">
                   {siteSettings.siteName || 'Aero'}<span className="text-amber-400">{siteSettings.siteName ? '' : 'Sky'}</span>
                 </span>
-                <span className="text-[9px] text-sky-200/60 tracking-[0.15em] uppercase leading-none mt-0.5">
-                  India Airspace Network
+                <span className="text-[9px] text-sky-200/80 tracking-[0.15em] uppercase leading-none mt-0.5">
+                  India's Airspace Intelligence Network
                 </span>
               </div>
             </Link>
@@ -135,7 +134,7 @@ const Navbar: React.FC = () => {
                 >
                   <span>{link.label}</span>
                   {link.badge && (
-                    <span className="absolute -top-1.5 -right-2 px-1 py-0.5 text-[9px] font-extrabold bg-amber-500 text-black rounded uppercase tracking-wider scale-90 origin-bottom-left">
+                    <span className="ml-0.5 px-1.5 py-0.5 text-[8px] font-extrabold bg-amber-500 text-black rounded uppercase tracking-wider leading-none">
                       {link.badge}
                     </span>
                   )}
@@ -145,17 +144,17 @@ const Navbar: React.FC = () => {
           </div>
 
           {/* Right: Status + CTAs */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             {/* Live Status */}
-            <div className="hidden xl:flex items-center gap-2 bg-white/[0.02] border border-white/[0.04] rounded-lg px-3 py-1.5">
+            <div className="hidden 2xl:flex items-center gap-2 whitespace-nowrap bg-white/[0.02] border border-white/[0.04] rounded-lg px-3 py-1.5">
               <div className="flex items-center gap-1.5">
                 <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                <span className="text-xs text-amber-400 font-medium tracking-wide uppercase">
-                  {siteSettings.launchPhase || "Phase 1: Genesis"}
+                <span className="text-xs text-amber-400 font-medium tracking-wide uppercase whitespace-nowrap">
+                  {siteSettings.launchPhase || "Pre-Launch · Q1 2027"}
                 </span>
               </div>
               <div className="w-px h-3 bg-white/[0.06]" />
-              <span className="text-xs text-sky-200/60 font-mono">
+              <span className="text-xs text-sky-200/80 font-mono whitespace-nowrap">
                 {istTime} IST
               </span>
             </div>
@@ -166,14 +165,14 @@ const Navbar: React.FC = () => {
                 href={ctaLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold tracking-wide uppercase text-black transition-all hover:shadow-[0_0_20px_rgba(255,153,51,0.3)] bg-gradient-to-r from-saffron to-gold"
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold tracking-wide uppercase whitespace-nowrap text-black transition-all hover:shadow-[0_0_20px_rgba(255,153,51,0.3)] bg-gradient-to-r from-saffron to-gold"
               >
                 {ctaText}
               </a>
             ) : (
               <Link
                 to={ctaLink}
-                className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold tracking-wide uppercase text-black transition-all hover:shadow-[0_0_20px_rgba(255,153,51,0.3)] bg-gradient-to-r from-saffron to-gold"
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold tracking-wide uppercase whitespace-nowrap text-black transition-all hover:shadow-[0_0_20px_rgba(255,153,51,0.3)] bg-gradient-to-r from-saffron to-gold"
               >
                 {ctaText}
               </Link>
@@ -190,7 +189,7 @@ const Navbar: React.FC = () => {
                 className="px-3 py-1.5 rounded-lg text-xs font-bold text-black bg-gradient-to-r from-saffron to-gold"
               >
                 <span className="hidden sm:inline">{ctaText}</span>
-                <span className="inline sm:hidden">Join Network</span>
+                <span className="inline sm:hidden">Become an AeroCaptain</span>
               </a>
             ) : (
               <Link
@@ -198,7 +197,7 @@ const Navbar: React.FC = () => {
                 className="px-3 py-1.5 rounded-lg text-xs font-bold text-black bg-gradient-to-r from-saffron to-gold"
               >
                 <span className="hidden sm:inline">{ctaText}</span>
-                <span className="inline sm:hidden">Join Network</span>
+                <span className="inline sm:hidden">Become an AeroCaptain</span>
               </Link>
             )}
             <button
@@ -299,23 +298,46 @@ const Navbar: React.FC = () => {
           <div className="p-5 border-t border-white/[0.04] bg-white/[0.01]">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-xs font-bold text-sky-200/60 uppercase tracking-widest mb-1">Status</div>
+                <div className="text-xs font-bold text-sky-200/80 uppercase tracking-widest mb-1">Status</div>
                 <div className="flex items-center gap-1.5">
                   <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
                   <span className="text-xs font-bold text-amber-400">
-                    {siteSettings.launchPhase || "Phase 1: Genesis"}
+                    {siteSettings.launchPhase || "Pre-Launch · Q1 2027"}
                   </span>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-xs font-bold text-sky-200/60 uppercase tracking-widest mb-1">Time</div>
-                <div className="text-xs font-mono font-bold text-sky-200/60">
+                <div className="text-xs font-bold text-sky-200/80 uppercase tracking-widest mb-1">Time</div>
+                <div className="text-xs font-mono font-bold text-sky-200/80">
                   IST {istTime}
                 </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* ── Mobile Sticky Bottom CTA ── */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-4 py-2.5 bg-[#060a18]/95 backdrop-blur-xl border-t border-white/[0.08]">
+        {ctaLink.startsWith('http') ? (
+          <a
+            href={ctaLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-black bg-gradient-to-r from-saffron to-gold shadow-[0_0_20px_rgba(255,153,51,0.25)]"
+          >
+            <Radio size={14} />
+            {ctaText}
+          </a>
+        ) : (
+          <Link
+            to={ctaLink}
+            className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-black bg-gradient-to-r from-saffron to-gold shadow-[0_0_20px_rgba(255,153,51,0.25)]"
+          >
+            <Radio size={14} />
+            {ctaText}
+          </Link>
+        )}
       </div>
     </>
   );

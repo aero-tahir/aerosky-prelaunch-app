@@ -64,8 +64,8 @@ export function trackEvent(eventName: string, params: Record<string, any> = {}):
  * Initializes Google Tag Manager dynamically if a valid VITE_GTM_ID is provided.
  */
 export function initGTM(): void {
-  const gtmId = import.meta.env.VITE_GTM_ID;
-  if (!gtmId || gtmId.startsWith('%VITE_') || gtmId === 'GTM-XXXXXXX' || gtmId.trim() === '') {
+  const gtmId = import.meta.env.VITE_GTM_ID?.trim();
+  if (!gtmId || gtmId === 'GTM-XXXXXXX' || !/^GTM-[A-Z0-9]+$/i.test(gtmId)) {
     console.log('[Analytics] Google Tag Manager initialization skipped (no valid VITE_GTM_ID env var)');
     return;
   }

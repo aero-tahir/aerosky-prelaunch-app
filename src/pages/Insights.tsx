@@ -294,9 +294,10 @@ const Insights: React.FC = () => {
         </div>
 
         <SEO
-          title={`${activeArticle.seoTitle || activeArticle.title} | AeroSky Insights`}
+          title={activeArticle.seoTitle || `${activeArticle.title} | AeroSky Insights`}
           description={activeArticle.seoDescription || activeArticle.excerpt}
           ogUrl={`https://aerosky.ai/insights/${activeArticle.slug}`}
+          ogType="article"
           ogImage={formatImageUrl(activeArticle.featuredImage) || undefined}
         />
         <Schema
@@ -304,7 +305,9 @@ const Insights: React.FC = () => {
           data={{
             headline: activeArticle.title,
             description: activeArticle.excerpt || '',
-            datePublished: activeArticle.publishedDate || new Date().toISOString(),
+            image: formatImageUrl(activeArticle.featuredImage) || 'https://aerosky.ai/assets/og-image.jpg',
+            datePublished: activeArticle.publishedDate || '2026-06-18',
+            dateModified: activeArticle.publishedDate || '2026-11-28',
             author: { '@type': 'Organization', name: 'AeroSky' },
             publisher: {
               '@type': 'Organization',
@@ -399,7 +402,7 @@ const Insights: React.FC = () => {
             </aside>
 
             {/* Right Column (Article content) */}
-            <main className="lg:col-span-3 space-y-10">
+            <div className="lg:col-span-3 space-y-10">
               {/* Article Header info */}
               <header className="space-y-4">
                 <div className="flex items-center gap-2">
@@ -550,7 +553,7 @@ const Insights: React.FC = () => {
                   </div>
                 </div>
               )}
-            </main>
+            </div>
           </div>
         </div>
       </div>
@@ -622,9 +625,9 @@ const Insights: React.FC = () => {
         {isEmpty ? (
           <div className="text-center py-20 glass rounded-3xl border border-white/5">
             <BookOpen className="mx-auto text-sky-200/20 mb-4 animate-pulse" size={48} />
-            <h3 className="text-lg font-bold text-white mb-2">No Insights Published Yet</h3>
-            <p className="text-xs text-sky-200/50 max-w-xs mx-auto">
-              Our pre-launch aviation guides are being initialized in Strapi. Please run the seeder script or check back shortly.
+            <h2 className="text-lg font-bold text-white mb-2">No Insights Published Yet</h2>
+            <p className="text-xs text-sky-200/75 max-w-xs mx-auto">
+              Our aviation guides are being updated. Please check back shortly.
             </p>
           </div>
         ) : (

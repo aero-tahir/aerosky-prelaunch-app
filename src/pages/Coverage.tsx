@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import Map, { Marker } from 'react-map-gl/maplibre';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import Map, { Marker } from 'react-map-gl/mapbox';
+import 'mapbox-gl/dist/mapbox-gl.css';
 import { TowerControl, Radio, Radar, Signal, ArrowRight, Cpu, Zap, Globe, ChevronDown, HelpCircle, MapPin, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import SEO from '../components/SEO';
 import Schema from '../components/Schema';
@@ -10,8 +10,8 @@ import { getLaunchMetrics, LaunchMetrics, getAirports, AirportTarget } from '../
 import { getFAQs } from '../services/strapi';
 import { StrapiFAQ } from '../types/strapi';
 
-const OLA_API_KEY = import.meta.env.VITE_OLA_MAP_API_KEY || '';
-const OLA_STYLE_URL = `https://api.olamaps.io/tiles/vector/v1/styles/default-dark-standard/style.json`;
+const MAPBOX_ACCESS_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
+const MAPBOX_STYLE = 'mapbox://styles/mapbox/dark-v11';
 
 
 const Coverage: React.FC = () => {
@@ -94,7 +94,7 @@ const Coverage: React.FC = () => {
               name: 'Do I need to live right next to an airport?',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'No. ADS-B signals travel line-of-sight up to 200+ miles. Even Simple setups 50km away from airports can capture cruising aircraft telemetry.'
+                text: 'No. ADS-B signals travel line-of-sight up to 320+ km. Even simple setups 50 km away from airports can capture cruising aircraft telemetry.'
               }
             }
           ]
@@ -144,7 +144,7 @@ function HeroSection() {
           </h1>
 
           <p className="text-sm sm:text-base text-sky-200/70 max-w-xl mb-6 leading-relaxed">
-            We are mapping target zones across major domestic corridors and tier-2 hubs. Our objective is to deploy fifty founding receiver nodes, eliminating low-altitude blind spots.
+            We are mapping target zones across major domestic corridors and tier-2 hubs. Our objective is to deploy 500 founding receiver nodes ahead of our Q1 2027 launch, eliminating low-altitude blind spots.
           </p>
 
           {/* Status Indicators list */}
@@ -159,11 +159,11 @@ function HeroSection() {
 
           <div className="flex flex-col sm:flex-row gap-3">
             <Link
-              to="/aerocaptains"
+              to="/aerocaptains#apply"
               onClick={() => trackEvent('hero_become_aerocaptain_clicked', { from: 'coverage_hero' })}
               className="px-6 py-3 rounded-xl text-black font-bold text-sm transition-all hover:shadow-[0_0_20px_rgba(255,153,51,0.3)] hover:-translate-y-0.5 text-center cursor-pointer bg-gradient-to-br from-saffron to-gold"
             >
-              Become a Founding AeroCaptain
+              Become an AeroCaptain
             </Link>
             <a href="#map" className="px-6 py-3 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-white font-bold text-sm transition-all text-center">
               View Vision Map
@@ -176,7 +176,7 @@ function HeroSection() {
 }
 
 /* ═══════════════════════════════════════════
-   INTEREST MAP: Ola Maps with React GL
+   INTEREST MAP: Mapbox GL with React Map GL
 ═══════════════════════════════════════════ */
 function CoverageMap({ activeAirports, neededAirports }: { activeAirports: AirportTarget[], neededAirports: AirportTarget[] }) {
   const [hoveredAirport, setHoveredAirport] = useState<AirportTarget | null>(null);
@@ -186,42 +186,23 @@ function CoverageMap({ activeAirports, neededAirports }: { activeAirports: Airpo
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-6">
           <h2 className="text-lg sm:text-xl font-bold text-white mb-1 font-sans">Target Airspace Coverage Vision</h2>
-          <p className="text-xs text-sky-200/50 font-mono uppercase tracking-wider">Proposed Founding AeroCaptain Nodes & Target Regions Map</p>
+          <p className="text-xs text-sky-200/75 font-mono uppercase tracking-wider">Proposed Founding AeroCaptain Nodes & Target Regions Map</p>
         </div>
 
         {/* Map */}
         <div className="rounded-2xl border border-white/[0.04] overflow-hidden relative bg-sky-950/[0.03]" style={{ height: '480px' }}>
-          {!OLA_API_KEY ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-black/60 backdrop-blur-sm z-10">
-              <AlertTriangle className="text-amber-500 mb-3 animate-pulse" size={40} />
-              <h3 className="text-lg font-bold text-white mb-2 font-sans">Airspace Map Offline</h3>
-              <p className="text-xs text-sky-200/60 max-w-md leading-relaxed mb-4 font-sans">
-                The airspace telemetry mapping server is currently offline or the OLA Maps API key is unconfigured. 
-                Please configure the <code className="text-amber-400 font-mono">VITE_OLA_MAP_API_KEY</code> environment variable to activate the live visualizer.
-              </p>
-              <div className="text-[10px] font-mono text-sky-200/30 uppercase tracking-widest">
-                AeroSky Independent Telemetry Network
-              </div>
-            </div>
-          ) : (
-            <Map
-              initialViewState={{ longitude: 79, latitude: 22, zoom: 3.5 }}
-              style={{ width: '100%', height: '100%' }}
-              mapStyle={OLA_STYLE_URL}
-              interactive={false}
-              attributionControl={false}
-              transformRequest={(url: string) => {
-                if (url.includes('olamaps.io')) {
-                  const sep = url.includes('?') ? '&' : '?';
-                  return { url: `${url}${sep}api_key=${OLA_API_KEY}` };
-                }
-                return { url };
-              }}
-            >
+          <Map
+            mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
+            initialViewState={{ longitude: 79, latitude: 22, zoom: 3.5 }}
+            style={{ width: '100%', height: '100%' }}
+            mapStyle={MAPBOX_STYLE}
+            interactive={false}
+            attributionControl={false}
+          >
               {activeAirports.map((airport) => (
                 <Marker key={airport.name} longitude={airport.lng} latitude={airport.lat} anchor="center">
                   <div 
-                    className="relative flex items-center justify-center group cursor-pointer"
+                    className="relative w-7 h-7 flex items-center justify-center group cursor-pointer"
                     onMouseEnter={() => setHoveredAirport(airport)}
                     onMouseLeave={() => setHoveredAirport(null)}
                   >
@@ -240,7 +221,7 @@ function CoverageMap({ activeAirports, neededAirports }: { activeAirports: Airpo
               {neededAirports.map((airport) => (
                 <Marker key={airport.name} longitude={airport.lng} latitude={airport.lat} anchor="center">
                   <div 
-                    className="relative flex items-center justify-center group cursor-pointer"
+                    className="relative w-7 h-7 flex items-center justify-center group cursor-pointer"
                     onMouseEnter={() => setHoveredAirport(airport)}
                     onMouseLeave={() => setHoveredAirport(null)}
                   >
@@ -253,8 +234,7 @@ function CoverageMap({ activeAirports, neededAirports }: { activeAirports: Airpo
                   </div>
                 </Marker>
               ))}
-            </Map>
-          )}
+          </Map>
 
           {/* Premium Tooltip overlay */}
           {hoveredAirport && (
@@ -357,7 +337,7 @@ function GapSection() {
           {[
             { icon: <Radar size={20} />, title: 'Eliminate Blind Spots', desc: 'Dense local ground stations help cover low-altitude airspace below standard radar beams.' },
             { icon: <Signal size={20} />, title: 'Improve MLAT Accuracy', desc: 'Overlapping receivers enable multilateration calculations to track aircraft without full ADS-B transponders.' },
-            { icon: <Globe size={20} />, title: 'Airport Surface Movement', desc: 'Reactors placed close to runways provide approach monitoring and surface taxi tracking.' },
+            { icon: <Globe size={20} />, title: 'Airport Surface Movement', desc: 'Receivers placed close to runways provide approach monitoring and surface taxi tracking.' },
           ].map((item) => (
             <div key={item.title} className="p-5 rounded-xl border border-white/[0.04] bg-white/[0.01] hover:border-amber-500/15 transition-all">
               <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400 mb-3">{item.icon}</div>
@@ -382,21 +362,21 @@ function AeroCaptainCTA() {
           Your City Needs an AeroCaptain
         </h2>
         <p className="text-sm text-sky-200/60 max-w-lg mx-auto mb-6">
-          If you live near any Indian airport or flight corridor, you can help stream real-time flight telemetry. AeroSky provides setup support and receiver kits to qualified applicants.
+          If you live near any Indian airport or flight corridor, you can help contribute real-time flight telemetry. AeroSky provides setup guidance and may offer hardware kit assistance to eligible hosts in priority regions.
         </p>
         <Link
-          to="/aerocaptains"
-          onClick={() => trackEvent('hero_become_aerocaptain_clicked', { from: 'coverage_cta' })}
+          to="/aerocaptains#apply"
+          onClick={() => trackEvent('aerocaptain_cta_clicked', { from: 'coverage_cta' })}
           className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-black font-bold text-sm transition-all hover:shadow-[0_0_25px_rgba(255,153,51,0.3)] hover:-translate-y-0.5 bg-gradient-to-br from-saffron to-gold"
         >
           Become a Founding AeroCaptain <ArrowRight size={16} />
         </Link>
         <div className="flex flex-wrap justify-center gap-4 mt-6">
           {[
-            { icon: <Cpu size={12} />, text: 'Free Hardware Kits to Selected Hosts' },
-            { icon: <Zap size={12} />, text: 'DIY Raspberry Pi setups fully supported' },
-            { icon: <Radio size={12} />, text: 'Founding AeroCaptain badge' },
-            { icon: <MapPin size={12} />, text: 'Fuzzed public coordinates for host privacy' },
+            { icon: <Cpu size={12} />, text: 'Hardware Kit Assistance (Subject to Eligibility)' },
+            { icon: <Zap size={12} />, text: 'DIY Raspberry Pi setups supported' },
+            { icon: <Radio size={12} />, text: 'Founding AeroCaptain recognition' },
+            { icon: <MapPin size={12} />, text: 'Generalized public locations for host privacy' },
           ].map((t) => (
             <span key={t.text} className="flex items-center gap-1.5 text-[10px] font-mono text-sky-200/50 uppercase tracking-wider">
               <span className="text-amber-400">{t.icon}</span> {t.text}
@@ -417,7 +397,7 @@ function HowCoverageWorksSection() {
     { title: "Terrain Profiles", desc: "Mountains, buildings, and local hills block signals. Ground stations at higher elevations or in flat plains capture streams from much further away." },
     { title: "Antenna Elevation", desc: "Placing your antenna on a rooftop or mounting mast significantly increases the radio horizon, extending target range up to 250 miles." },
     { title: "Aircraft Altitude", desc: "Cruising commercial airliners at 35,000 feet transmit signals that carry much further than low-altitude flights." },
-    { title: "Receiver Sensitivity", desc: "Using high-quality RTL-SDR dongles equipped with Low Noise Amplifiers (LNA) and bandpass filters filters out local RF noise, improving packet yields." }
+    { title: "Receiver Sensitivity", desc: "Using high-quality RTL-SDR dongles equipped with Low Noise Amplifiers (LNA) and bandpass filters out local RF noise, improving packet yields." }
   ];
 
   return (

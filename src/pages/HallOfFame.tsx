@@ -75,7 +75,7 @@ const HallOfFame: React.FC = () => {
           </p>
           <div className="mt-5 p-4 rounded-xl bg-amber-500/[0.03] border border-amber-500/15 text-xs text-amber-400 leading-relaxed font-semibold max-w-2xl flex items-center gap-3">
             <Shield size={16} className="shrink-0 animate-pulse text-amber-400" />
-            <span>Registry Registry Registry: Activating immediately upon verification of the first live ground stations.</span>
+            <span>Registry Status: Activating immediately upon verification of the first live ground stations.</span>
           </div>
         </header>
 
@@ -111,10 +111,10 @@ const HallOfFame: React.FC = () => {
           </p>
           <Link
             to="/aerocaptains#apply"
-            onClick={() => trackEvent('hero_become_aerocaptain_clicked', { from: 'hall_of_fame_cta' })}
+            onClick={() => trackEvent('aerocaptain_cta_clicked', { from: 'hall_of_fame_cta' })}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-black font-bold text-xs sm:text-sm transition-all hover:shadow-[0_0_20px_rgba(255,153,51,0.3)] cursor-pointer bg-gradient-to-br from-saffron to-gold"
           >
-            Apply for Ground Station Node
+            Become a Founding AeroCaptain
           </Link>
         </div>
       </div>

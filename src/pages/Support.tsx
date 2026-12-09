@@ -114,9 +114,9 @@ const Support: React.FC = () => {
       icon: <Code className="text-gold" size={28} />,
       title: "Developer APIs",
       desc: "Access unencrypted airspace telemetry JSON feeds, custom decoders, and documentation support.",
-      actionText: "API Discord Chat",
-      actionLink: siteSettings.discordInviteUrl || "https://discord.gg/aerosky",
-      isMail: false
+      actionText: "Email Engineering",
+      actionLink: "mailto:support@aerosky.ai",
+      isMail: true
     },
     {
       icon: <Globe className="text-emerald-400" size={28} />,
@@ -128,10 +128,10 @@ const Support: React.FC = () => {
     },
     {
       icon: <MessageSquare className="text-sky-400" size={28} />,
-      title: "Community Desk",
-      desc: "Discuss general aviation news, aircraft spotting photography, and RF setups with other operators.",
-      actionText: "Join Discussion",
-      actionLink: siteSettings.discordInviteUrl || "https://discord.gg/aerosky",
+      title: "Insights & Guides",
+      desc: "Read ADS-B receiver setup tutorials, RF engineering notes, and airspace coverage updates.",
+      actionText: "Explore Insights",
+      actionLink: "/insights",
       isMail: false
     }
   ];

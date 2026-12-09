@@ -2,12 +2,21 @@ export interface AeroCaptainApplication {
   founding_number: string;
   name: string;
   email: string;
+  phone?: string;
   city: string;
   state: string;
   country: string;
+  pin_code?: string;
+  approx_area?: string;
+  antenna_placement?: string;
   internet_type: string;
   rooftop_available: boolean;
   existing_hardware: string[];
+  existing_feeder?: string;
+  receiver_software?: string;
+  installation_status?: string;
+  motivation?: string;
+  consent_updates?: boolean;
   referral_code: string;
   invited_by?: string;
   referral_count?: number;
@@ -110,13 +119,7 @@ async function generateUniqueSlug(name: string, isCaptain: boolean): Promise<str
  * Initialize growth scripts & database schema
  */
 export async function initDB(): Promise<void> {
-  try {
-    await callApi('init', 'GET');
-    console.log('[Database] Secure Serverless API layer initialized successfully.');
-  } catch (err) {
-    console.warn('[Database] API connection failed, operating in Local Storage mode:', err);
-    initLocalStorageDB();
-  }
+  initLocalStorageDB();
 }
 
 /**
@@ -225,7 +228,7 @@ export async function getMemberBySlugOrId(identifier: string): Promise<any | nul
     const slug = identifier.trim().toLowerCase();
 
     const subs = JSON.parse(localStorage.getItem('prelaunch_newsletter_subscribers') || '[]');
-    let match = subs.find((s: any) =>
+    const match = subs.find((s: any) =>
       (s.slug && s.slug.toLowerCase() === slug) ||
       (s.cadet_number && s.cadet_number.toUpperCase() === idUpper)
     );
@@ -233,10 +236,9 @@ export async function getMemberBySlugOrId(identifier: string): Promise<any | nul
     if (match) {
       return {
         name: match.name || 'Founding AeroCadet',
-        email: match.email,
         role: 'cadet',
         serial: match.cadet_number,
-        referralCount: match.referral_count || 0,
+        referralCount: 0,
         joinedDate: match.timestamp ? new Date(match.timestamp).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : 'June 2026',
         status: 'Verified founding member',
         slug: match.slug
@@ -244,24 +246,80 @@ export async function getMemberBySlugOrId(identifier: string): Promise<any | nul
     }
 
     const apps = JSON.parse(localStorage.getItem('prelaunch_aerocaptain_applications') || '[]');
-    match = apps.find((a: any) =>
+    const captain = apps.find((a: any) =>
       (a.slug && a.slug.toLowerCase() === slug) ||
       (a.founding_number && a.founding_number.toUpperCase() === idUpper)
     );
-
-    if (match) {
+    if (captain) {
       return {
-        name: match.name || 'Founding AeroCaptain',
-        email: match.email,
+        name: captain.name || 'Founding AeroCaptain',
         role: 'captain',
-        serial: match.founding_number,
-        referralCount: match.referral_count || 0,
-        joinedDate: match.application_date ? new Date(match.application_date).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : 'June 2026',
-        status: match.status === 'Approved' ? 'Verified founding member' : 'Application under review',
-        slug: match.slug
+        serial: captain.founding_number,
+        referralCount: 0,
+        joinedDate: captain.application_date ? new Date(captain.application_date).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : 'June 2026',
+        status: captain.status === 'Approved' ? 'Verified founding member' : 'Application under review',
+        slug: captain.slug
       };
     }
     return null;
+  }
+}
+
+export async function verifyMemberEmail(
+  identifier: string,
+  email: string
+): Promise<{ verified: boolean; member?: any; error?: string }> {
+  if (!identifier || !email) {
+    return { verified: false, error: 'Email is required.' };
+  }
+  try {
+    const res = await callApi('member-verify', 'POST', { identifier, email });
+    return res;
+  } catch (err) {
+    const idUpper = identifier.trim().toUpperCase();
+    const slug = identifier.trim().toLowerCase();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const subs = JSON.parse(localStorage.getItem('prelaunch_newsletter_subscribers') || '[]');
+    const cadet = subs.find((s: any) =>
+      (s.slug && s.slug.toLowerCase() === slug) ||
+      (s.cadet_number && s.cadet_number.toUpperCase() === idUpper)
+    );
+    if (cadet && cadet.email?.toLowerCase() === normalizedEmail) {
+      return {
+        verified: true,
+        member: {
+          name: cadet.name || 'Founding AeroCadet',
+          role: 'cadet',
+          serial: cadet.cadet_number,
+          referralCount: cadet.referral_count || 0,
+          joinedDate: cadet.timestamp ? new Date(cadet.timestamp).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : 'June 2026',
+          status: 'Verified founding member',
+          slug: cadet.slug,
+        },
+      };
+    }
+
+    const apps = JSON.parse(localStorage.getItem('prelaunch_aerocaptain_applications') || '[]');
+    const captain = apps.find((a: any) =>
+      (a.slug && a.slug.toLowerCase() === slug) ||
+      (a.founding_number && a.founding_number.toUpperCase() === idUpper)
+    );
+    if (captain && captain.email?.toLowerCase() === normalizedEmail) {
+      return {
+        verified: true,
+        member: {
+          name: captain.name || 'Founding AeroCaptain',
+          role: 'captain',
+          serial: captain.founding_number,
+          referralCount: captain.referral_count || 0,
+          joinedDate: captain.application_date ? new Date(captain.application_date).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : 'June 2026',
+          status: captain.status === 'Approved' ? 'Verified founding member' : 'Application under review',
+          slug: captain.slug,
+        },
+      };
+    }
+    return { verified: false, error: 'Incorrect email address for this Founding ID.' };
   }
 }
 
@@ -335,7 +393,7 @@ export async function addAeroCadet(
  */
 export async function submitAeroCaptainApplication(
   app: Omit<AeroCaptainApplication, 'founding_number'>
-): Promise<{ code: string; slug: string }> {
+): Promise<{ code: string; slug: string; duplicate?: boolean }> {
   try {
     return await callApi('captain-submit', 'POST', { application: app });
   } catch (err) {
@@ -399,7 +457,7 @@ export async function getLaunchMetrics(): Promise<LaunchMetrics> {
 /**
  * Returns dynamic list of approved AeroCaptains for Directory.
  */
-export async function getAeroCaptainsDirectory(): Promise<{ num: string; state: string; status: string }[]> {
+export async function getAeroCaptainsDirectory(): Promise<{ num: string; state: string; status: string; date?: string }[]> {
   try {
     return await callApi('captain-directory', 'GET');
   } catch (err) {
@@ -408,7 +466,8 @@ export async function getAeroCaptainsDirectory(): Promise<{ num: string; state: 
     return apps.map((a: any) => ({
       num: `#${a.founding_number.replace('AC', '')}`,
       state: a.state,
-      status: a.status === 'Approved' ? 'Reserved' : 'Pending'
+      status: a.status === 'Approved' ? 'Approved' : 'Pending',
+      date: a.application_date ? new Date(a.application_date).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : ''
     }));
   }
 }

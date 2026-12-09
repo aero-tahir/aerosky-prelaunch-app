@@ -28,8 +28,8 @@ export const BadgeCard: React.FC<BadgeCardProps> = ({ role, memberNumber, name, 
 
   // Social Share Text (Proud national pride, UGC loops, attracting feeders and users)
   const shareText = isCadet
-    ? `Proud to join India's sovereign airspace intelligence network as Founding AeroCadet ${formattedId}. Supporting the vision for a self-reliant aviation tracking grid. Join the network!`
-    : `I've applied to become a Founding AeroCaptain (${formattedId}) to host a receiver and help build India's first sovereign airspace intelligence network. Proudly supporting Make in India aviation infrastructure. Apply to host a station:`;
+    ? `Proud to join India's community-powered airspace intelligence network as Founding AeroCadet ${formattedId}. Backing a homegrown Indian startup ahead of our Q1 2027 launch. Join the network!`
+    : `I've applied to become a Founding AeroCaptain (${formattedId}) to host a ground station and help build India's independent airspace intelligence network. Proudly supporting Make in India aviation infrastructure. Apply to host a station:`;
 
   const inviteLink = `https://aerosky.ai/?ref=${memberSlug || (isCadet ? 'CAD' : 'AC') + displayNum}`;
 
@@ -274,8 +274,8 @@ export const BadgeCard: React.FC<BadgeCardProps> = ({ role, memberNumber, name, 
 
     // Large Title
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 36px sans-serif';
-    ctx.fillText("India's Airspace Network", textX, 180);
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText("India's Airspace Intelligence Network", textX, 180);
 
     // Description text block (wrapped)
     ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';

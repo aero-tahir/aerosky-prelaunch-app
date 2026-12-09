@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 
 interface SchemaProps {
-  type: 'Article' | 'BreadcrumbList' | 'Organization' | 'FAQPage';
+  type: 'Article' | 'BreadcrumbList' | 'Organization' | 'FAQPage' | 'WebSite';
   data: Record<string, any>;
 }
 

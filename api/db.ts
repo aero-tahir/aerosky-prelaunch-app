@@ -1,6 +1,41 @@
 import { neon } from '@neondatabase/serverless';
+import nodemailer from 'nodemailer';
+import {
+  buildAeroCaptainEmail,
+  buildAeroCadetEmail,
+  buildAdminAlertEmail
+} from './emailTemplates';
 
 const DATABASE_URL = process.env.DATABASE_URL || '';
+const SMTP_CONNECTION_URI = process.env.SMTP_CONNECTION_URI || '';
+const SMTP_FROM_NAME = process.env.SMTP_FROM_NAME || 'AeroSky Support';
+const SMTP_FROM_ADDRESS = process.env.SMTP_FROM_ADDRESS || 'support@aerosky.ai';
+const ADMIN_NOTIFY_EMAIL = process.env.ADMIN_NOTIFY_EMAIL || SMTP_FROM_ADDRESS;
+
+let mailTransporter: nodemailer.Transporter | null = null;
+function getMailTransporter(): nodemailer.Transporter | null {
+  if (!SMTP_CONNECTION_URI) return null;
+  if (!mailTransporter) {
+    mailTransporter = nodemailer.createTransport(SMTP_CONNECTION_URI);
+  }
+  return mailTransporter;
+}
+
+async function sendEmailSafe(opts: { to: string; subject: string; text: string; html: string }) {
+  const transporter = getMailTransporter();
+  if (!transporter || !opts.to) return;
+  try {
+    await transporter.sendMail({
+      from: `"${SMTP_FROM_NAME}" <${SMTP_FROM_ADDRESS}>`,
+      to: opts.to,
+      subject: opts.subject,
+      text: opts.text,
+      html: opts.html,
+    });
+  } catch (err) {
+    console.error('[Email] Failed to send notification:', err);
+  }
+}
 
 let sqlClient: any = null;
 if (DATABASE_URL) {
@@ -10,6 +45,48 @@ if (DATABASE_URL) {
   } catch (e) {
     console.error('[Database] Failed to initialize Neon connection:', e);
   }
+}
+
+const ALLOWED_ORIGINS = new Set([
+  'https://aerosky.ai',
+  'https://www.aerosky.ai',
+  ...(process.env.VERCEL_ENV !== 'production'
+    ? ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:3100', 'http://127.0.0.1:3100', 'http://localhost:5173']
+    : []),
+]);
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Best-effort in-memory sliding-window rate limiter per serverless instance
+const rateLimitStore = new Map<string, number[]>();
+
+function getClientIp(req: any): string {
+  const fwd = req.headers?.['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.length > 0) {
+    return fwd.split(',')[0].trim();
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function isServerRateLimited(key: string, maxRequests: number, windowMs: number): boolean {
+  const now = Date.now();
+  const timestamps = (rateLimitStore.get(key) || []).filter((t) => now - t < windowMs);
+  if (timestamps.length >= maxRequests) {
+    rateLimitStore.set(key, timestamps);
+    return true;
+  }
+  timestamps.push(now);
+  rateLimitStore.set(key, timestamps);
+  return false;
+}
+
+function cleanText(val: unknown, maxLen = 120): string {
+  if (typeof val !== 'string') return '';
+  return val.trim().slice(0, maxLen);
+}
+
+function isValidEmail(val: unknown): val is string {
+  return typeof val === 'string' && val.trim().length <= 254 && EMAIL_RE.test(val.trim());
 }
 
 function slugify(text: string): string {
@@ -47,162 +124,6 @@ async function generateUniqueSlug(name: string, isCaptain: boolean): Promise<str
   return slug;
 }
 
-async function initDatabase(): Promise<void> {
-  // 1. Create Schema and Tables
-  await sqlClient`CREATE SCHEMA IF NOT EXISTS prelaunch;`;
-  
-  await sqlClient`
-    CREATE TABLE IF NOT EXISTS prelaunch.newsletter_subscribers (
-      id SERIAL PRIMARY KEY,
-      email VARCHAR(255) UNIQUE NOT NULL,
-      source_page VARCHAR(255) NOT NULL,
-      referral_code VARCHAR(50),
-      timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-    );
-  `;
-
-  await sqlClient`
-    CREATE TABLE IF NOT EXISTS prelaunch.aerocaptain_applications (
-      id SERIAL PRIMARY KEY,
-      founding_number VARCHAR(50) UNIQUE NOT NULL,
-      name VARCHAR(255) NOT NULL,
-      email VARCHAR(255) NOT NULL,
-      city VARCHAR(255) NOT NULL,
-      state VARCHAR(255) NOT NULL,
-      country VARCHAR(255) NOT NULL,
-      internet_type VARCHAR(100) NOT NULL,
-      rooftop_available BOOLEAN NOT NULL,
-      existing_hardware VARCHAR(100)[] NOT NULL,
-      referral_code VARCHAR(50),
-      application_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-      status VARCHAR(50) DEFAULT 'Pending'
-    );
-  `;
-
-  // Create Airport Targets Table
-  await sqlClient`
-    CREATE TABLE IF NOT EXISTS prelaunch.airport_targets (
-      id SERIAL PRIMARY KEY,
-      name VARCHAR(10) UNIQUE NOT NULL,
-      lat DOUBLE PRECISION NOT NULL,
-      lng DOUBLE PRECISION NOT NULL,
-      status VARCHAR(20) DEFAULT 'needed'
-    );
-  `;
-
-  // Create Event Registrations Table
-  await sqlClient`
-    CREATE TABLE IF NOT EXISTS prelaunch.event_registrations (
-      id SERIAL PRIMARY KEY,
-      registered_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-    );
-  `;
-
-  // Seeding airports if table is empty
-  const airportsCount = await sqlClient`SELECT COUNT(*)::int as count FROM prelaunch.airport_targets;`;
-  if (airportsCount[0]?.count === 0) {
-    // Seed Active Airports
-    await sqlClient`
-      INSERT INTO prelaunch.airport_targets (name, lat, lng, status) VALUES
-      ('DEL', 28.556, 77.100, 'active'),
-      ('BOM', 19.089, 72.865, 'active'),
-      ('BLR', 13.198, 77.706, 'active'),
-      ('PNQ', 18.582, 73.919, 'active'),
-      ('SSE', 17.625, 75.934, 'active'),
-      ('GBI', 17.520, 76.820, 'active');
-    `;
-    // Seed Needed Airports
-    await sqlClient`
-      INSERT INTO prelaunch.airport_targets (name, lat, lng, status) VALUES
-      ('HYD', 17.231, 78.429, 'needed'),
-      ('MAA', 12.994, 80.170, 'needed'),
-      ('CCU', 22.654, 88.446, 'needed'),
-      ('AMD', 23.077, 72.634, 'needed'),
-      ('COK', 10.152, 76.401, 'needed'),
-      ('JAI', 26.824, 75.812, 'needed'),
-      ('LKO', 26.760, 80.889, 'needed'),
-      ('GOI', 15.380, 73.831, 'needed'),
-      ('GAU', 26.106, 91.585, 'needed'),
-      ('PAT', 25.591, 85.087, 'needed'),
-      ('SXR', 33.987, 74.774, 'needed'),
-      ('IXC', 30.673, 76.788, 'needed'),
-      ('NAG', 21.092, 79.047, 'needed'),
-      ('VNS', 25.452, 82.859, 'needed'),
-      ('TRV', 8.482, 76.920, 'needed'),
-      ('IXB', 26.681, 88.328, 'needed'),
-      ('BBI', 20.244, 85.817, 'needed'),
-      ('IDR', 22.721, 75.801, 'needed'),
-      ('RPR', 21.180, 81.738, 'needed'),
-      ('IXR', 23.314, 85.321, 'needed'),
-      ('VTZ', 17.721, 83.224, 'needed'),
-      ('IXM', 9.834, 78.093, 'needed'),
-      ('CJB', 11.030, 77.043, 'needed'),
-      ('CCJ', 11.136, 75.955, 'needed'),
-      ('IXE', 12.961, 74.890, 'needed'),
-      ('STV', 21.114, 72.741, 'needed'),
-      ('RAJ', 22.309, 70.779, 'needed'),
-      ('BHO', 23.287, 77.337, 'needed'),
-      ('DEP', 24.432, 87.232, 'needed'),
-      ('IMF', 24.760, 93.896, 'needed'),
-      ('DIB', 27.483, 95.016, 'needed'),
-      ('JRH', 26.731, 94.175, 'needed'),
-      ('IXA', 23.886, 91.240, 'needed'),
-      ('AJL', 23.746, 92.619, 'needed'),
-      ('DMU', 25.883, 93.771, 'needed'),
-      ('IXS', 24.912, 92.978, 'needed'),
-      ('PYB', 12.274, 76.624, 'needed'),
-      ('HBX', 15.361, 75.084, 'needed'),
-      ('BEK', 25.240, 86.971, 'needed'),
-      ('DED', 30.189, 78.180, 'needed'),
-      ('KUU', 31.876, 77.154, 'needed'),
-      ('DHM', 32.165, 76.263, 'needed'),
-      ('IXL', 34.135, 77.546, 'needed'),
-      ('ATQ', 31.706, 74.797, 'needed'),
-      ('JLR', 23.177, 80.052, 'needed'),
-      ('GWL', 26.293, 78.227, 'needed'),
-      ('KLH', 18.218, 77.917, 'needed'),
-      ('TIR', 13.632, 79.543, 'needed'),
-      ('RJA', 17.110, 81.818, 'needed'),
-      ('CDP', 10.936, 79.253, 'needed');
-    `;
-  }
-
-  // Schema Migrations (Add columns if they do not exist)
-  await sqlClient`
-    ALTER TABLE prelaunch.newsletter_subscribers 
-    ADD COLUMN IF NOT EXISTS name VARCHAR(255);
-  `;
-  await sqlClient`
-    ALTER TABLE prelaunch.newsletter_subscribers 
-    ADD COLUMN IF NOT EXISTS cadet_number VARCHAR(50) UNIQUE;
-  `;
-  await sqlClient`
-    ALTER TABLE prelaunch.newsletter_subscribers 
-    ADD COLUMN IF NOT EXISTS invited_by VARCHAR(50);
-  `;
-  await sqlClient`
-    ALTER TABLE prelaunch.newsletter_subscribers 
-    ADD COLUMN IF NOT EXISTS referral_count INTEGER DEFAULT 0;
-  `;
-  await sqlClient`
-    ALTER TABLE prelaunch.newsletter_subscribers 
-    ADD COLUMN IF NOT EXISTS slug VARCHAR(255) UNIQUE;
-  `;
-
-  await sqlClient`
-    ALTER TABLE prelaunch.aerocaptain_applications 
-    ADD COLUMN IF NOT EXISTS invited_by VARCHAR(50);
-  `;
-  await sqlClient`
-    ALTER TABLE prelaunch.aerocaptain_applications 
-    ADD COLUMN IF NOT EXISTS referral_count INTEGER DEFAULT 0;
-  `;
-  await sqlClient`
-    ALTER TABLE prelaunch.aerocaptain_applications 
-    ADD COLUMN IF NOT EXISTS slug VARCHAR(255) UNIQUE;
-  `;
-}
-
 async function addNewsletterSubscription(sub: any): Promise<boolean> {
   try {
     await sqlClient`
@@ -220,30 +141,31 @@ async function addNewsletterSubscription(sub: any): Promise<boolean> {
   }
 }
 
-async function incrementReferrerCount(referrerCode: string): Promise<void> {
+async function incrementReferrerCount(referrerCode: string, applicantEmail?: string): Promise<void> {
   if (!referrerCode) return;
   const code = referrerCode.trim();
   const codeUpper = code.toUpperCase();
+  const emailLower = applicantEmail ? applicantEmail.trim().toLowerCase() : '';
 
-  // In Neon Postgres, first update subscribers
   const subUpdate = await sqlClient`
     UPDATE prelaunch.newsletter_subscribers
     SET referral_count = COALESCE(referral_count, 0) + 1
-    WHERE slug = ${code} OR UPPER(cadet_number) = ${codeUpper}
+    WHERE (slug = ${code} OR UPPER(cadet_number) = ${codeUpper})
+      AND LOWER(email) <> ${emailLower}
     RETURNING id;
   `;
-  
-  // If not found in subscribers, update captains
+
   if (subUpdate.length === 0) {
     await sqlClient`
       UPDATE prelaunch.aerocaptain_applications
       SET referral_count = COALESCE(referral_count, 0) + 1
-      WHERE slug = ${code} OR UPPER(founding_number) = ${codeUpper};
+      WHERE (slug = ${code} OR UPPER(founding_number) = ${codeUpper})
+        AND LOWER(email) <> ${emailLower};
     `;
   }
 }
 
-async function getMemberBySlugOrId(identifier: string): Promise<any | null> {
+async function getMemberBySlugOrId(identifier: string, includeDetails = false): Promise<any | null> {
   const idUpper = identifier.trim().toUpperCase();
   const slug = identifier.trim().toLowerCase();
 
@@ -253,18 +175,18 @@ async function getMemberBySlugOrId(identifier: string): Promise<any | null> {
     FROM prelaunch.newsletter_subscribers
     WHERE slug = ${slug} OR UPPER(cadet_number) = ${idUpper} LIMIT 1;
   `;
-  
+
   if (subResult.length > 0) {
     const match = subResult[0];
     return {
       name: match.name || 'Founding AeroCadet',
-      email: match.email,
       role: 'cadet',
       serial: match.cadet_number,
-      referralCount: match.referral_count || 0,
+      referralCount: includeDetails ? match.referral_count || 0 : 0,
       joinedDate: match.timestamp ? new Date(match.timestamp).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : 'June 2026',
       status: 'Verified founding member',
-      slug: match.slug
+      slug: match.slug,
+      ...(includeDetails ? { _emailMatch: match.email } : {}),
     };
   }
 
@@ -274,21 +196,34 @@ async function getMemberBySlugOrId(identifier: string): Promise<any | null> {
     FROM prelaunch.aerocaptain_applications
     WHERE slug = ${slug} OR UPPER(founding_number) = ${idUpper} LIMIT 1;
   `;
-  
+
   if (appResult.length > 0) {
     const match = appResult[0];
     return {
       name: match.name || 'Founding AeroCaptain',
-      email: match.email,
       role: 'captain',
       serial: match.founding_number,
-      referralCount: match.referral_count || 0,
+      referralCount: includeDetails ? match.referral_count || 0 : 0,
       joinedDate: match.application_date ? new Date(match.application_date).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : 'June 2026',
       status: match.status === 'Approved' ? 'Verified founding member' : 'Application under review',
-      slug: match.slug
+      slug: match.slug,
+      ...(includeDetails ? { _emailMatch: match.email } : {}),
     };
   }
   return null;
+}
+
+async function verifyMemberEmail(identifier: string, email: string): Promise<{ verified: boolean; member?: any }> {
+  const record = await getMemberBySlugOrId(identifier, true);
+  if (!record || !record._emailMatch) {
+    return { verified: false };
+  }
+  const matches = record._emailMatch.trim().toLowerCase() === email.trim().toLowerCase();
+  if (!matches) {
+    return { verified: false };
+  }
+  const { _emailMatch, ...safeMember } = record;
+  return { verified: true, member: safeMember };
 }
 
 async function addAeroCadet(cadet: any): Promise<{ code: string; slug: string }> {
@@ -336,8 +271,10 @@ async function addAeroCadet(cadet: any): Promise<{ code: string; slug: string }>
     `;
 
     if (invited_by) {
-      await incrementReferrerCount(invited_by);
+      await incrementReferrerCount(invited_by, cadet.email);
     }
+    const cadetMsg = buildAeroCadetEmail({ name: cadet.name, cadetNumber: cadet_number, slug });
+    await sendEmailSafe({ to: cadet.email, ...cadetMsg });
     return { code: cadet_number, slug };
   }
 
@@ -362,12 +299,22 @@ async function addAeroCadet(cadet: any): Promise<{ code: string; slug: string }>
   `;
 
   if (invited_by) {
-    await incrementReferrerCount(invited_by);
+    await incrementReferrerCount(invited_by, cadet.email);
   }
+  const cadetMsg = buildAeroCadetEmail({ name: cadet.name, cadetNumber: cadet_number, slug });
+  await sendEmailSafe({ to: cadet.email, ...cadetMsg });
   return { code: cadet_number, slug };
 }
 
-async function submitAeroCaptainApplication(app: any): Promise<{ code: string; slug: string }> {
+async function submitAeroCaptainApplication(app: any): Promise<{ code: string; slug: string; duplicate?: boolean }> {
+  const existing = await sqlClient`
+    SELECT founding_number, slug FROM prelaunch.aerocaptain_applications
+    WHERE LOWER(email) = ${app.email.toLowerCase()} LIMIT 1;
+  `;
+  if (existing.length > 0 && existing[0].founding_number) {
+    return { code: existing[0].founding_number, slug: existing[0].slug || '', duplicate: true };
+  }
+
   const invited_by = app.referral_code || '';
   const slug = await generateUniqueSlug(app.name, true);
 
@@ -392,16 +339,58 @@ async function submitAeroCaptainApplication(app: any): Promise<{ code: string; s
 
   await sqlClient`
     INSERT INTO prelaunch.aerocaptain_applications (
-      founding_number, name, email, city, state, country, internet_type, rooftop_available, existing_hardware, referral_code, invited_by, referral_count, status, slug
+      founding_number, name, email, phone, city, state, country, pin_code, approx_area,
+      antenna_placement, internet_type, rooftop_available, existing_hardware,
+      existing_feeder, receiver_software, installation_status, motivation, consent_updates,
+      referral_code, invited_by, referral_count, status, slug
     ) VALUES (
-      ${founding_number}, ${app.name}, ${app.email}, ${app.city}, ${app.state}, ${app.country}, ${app.internet_type}, ${app.rooftop_available}, ${app.existing_hardware}, ${app.referral_code}, ${invited_by}, 0, 'Pending', ${slug}
+      ${founding_number}, ${app.name}, ${app.email}, ${app.phone || null}, ${app.city}, ${app.state}, ${app.country},
+      ${app.pin_code || null}, ${app.approx_area || null}, ${app.antenna_placement || null},
+      ${app.internet_type}, ${app.rooftop_available}, ${app.existing_hardware},
+      ${app.existing_feeder || null}, ${app.receiver_software || null}, ${app.installation_status || null},
+      ${app.motivation || null}, ${Boolean(app.consent_updates)},
+      ${app.referral_code}, ${invited_by}, 0, 'Pending', ${slug}
     );
   `;
   
   if (invited_by) {
-    await incrementReferrerCount(invited_by);
+    await incrementReferrerCount(invited_by, app.email);
   }
-  return { code: founding_number, slug };
+
+  const captainMsg = buildAeroCaptainEmail({
+    name: app.name,
+    foundingNumber: founding_number,
+    city: app.city,
+    state: app.state,
+    slug,
+    antennaPlacement: app.antenna_placement,
+    internetType: app.internet_type,
+    status: 'Submitted',
+  });
+  const adminMsg = buildAdminAlertEmail({
+    foundingNumber: founding_number,
+    name: app.name,
+    email: app.email,
+    phone: app.phone,
+    city: app.city,
+    state: app.state,
+    pinCode: app.pin_code,
+    approxArea: app.approx_area,
+    antennaPlacement: app.antenna_placement,
+    internetType: app.internet_type,
+    existingHardware: app.existing_hardware || [],
+    existingFeeder: app.existing_feeder,
+    receiverSoftware: app.receiver_software,
+    installationStatus: app.installation_status,
+    motivation: app.motivation,
+  });
+
+  await Promise.all([
+    sendEmailSafe({ to: app.email, ...captainMsg }),
+    sendEmailSafe({ to: ADMIN_NOTIFY_EMAIL, ...adminMsg }),
+  ]);
+
+  return { code: founding_number, slug, duplicate: false };
 }
 
 async function getLaunchMetrics() {
@@ -434,13 +423,14 @@ async function getLaunchMetrics() {
 
 async function getAeroCaptainsDirectory() {
   const apps = await sqlClient`
-    SELECT founding_number, state, status FROM prelaunch.aerocaptain_applications
+    SELECT founding_number, state, status, application_date FROM prelaunch.aerocaptain_applications
     ORDER BY id ASC;
   `;
   return apps.map((a: any) => ({
     num: `#${a.founding_number.replace('AC', '')}`,
     state: a.state,
-    status: a.status === 'Approved' ? 'Reserved' : 'Pending'
+    status: a.status === 'Approved' ? 'Approved' : 'Pending',
+    date: a.application_date ? new Date(a.application_date).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : ''
   }));
 }
 
@@ -459,10 +449,122 @@ async function registerKickoff() {
   return { success: true };
 }
 
+async function verifyNeonAuthAdmin(req: any): Promise<{ ok: true; user: any } | { ok: false; status: number; error: string }> {
+  const authHeader = req.headers?.authorization || req.headers?.Authorization || '';
+  const token = typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+    ? authHeader.slice(7).trim()
+    : '';
+
+  if (!token) {
+    return { ok: false, status: 401, error: 'Authentication required' };
+  }
+
+  const rows = await sqlClient`
+    SELECT u.id, u.name, u.email, u.role, u.banned, s."expiresAt"
+    FROM neon_auth.session s
+    JOIN neon_auth."user" u ON u.id = s."userId"
+    WHERE s.token = ${token}
+      AND s."expiresAt" > NOW()
+    LIMIT 1;
+  `;
+
+  if (rows.length === 0) {
+    return { ok: false, status: 401, error: 'Invalid or expired Neon Auth session' };
+  }
+
+  const user = rows[0];
+  if (user.banned) {
+    return { ok: false, status: 403, error: 'Account is suspended' };
+  }
+
+  const emailLower = (user.email || '').toLowerCase();
+  let isAdmin = user.role === 'admin' || emailLower === 'admin@aerolytics.in';
+
+  if (!isAdmin && emailLower) {
+    try {
+      const roleCheck = await sqlClient`
+        SELECT 1
+        FROM public.user_roles ur
+        JOIN public.users u ON u.id = ur.user_id
+        JOIN public.roles r ON r.id = ur.role_id
+        WHERE LOWER(u.email) = ${emailLower} AND LOWER(r.name) = 'admin'
+        LIMIT 1;
+      `;
+      isAdmin = roleCheck.length > 0;
+    } catch {
+      // Ignore if public role tables are unavailable
+    }
+  }
+
+  if (!isAdmin) {
+    return { ok: false, status: 403, error: 'Admin privileges required' };
+  }
+
+  return {
+    ok: true,
+    user: { id: user.id, name: user.name, email: user.email, role: user.role }
+  };
+}
+
+async function getAdminOverview() {
+  const [applications, subscribers, eventRegistrations, metrics] = await Promise.all([
+    sqlClient`
+      SELECT id, founding_number, name, email, phone, city, state, country, pin_code, approx_area,
+             antenna_placement, internet_type, rooftop_available, existing_hardware,
+             existing_feeder, receiver_software, installation_status, motivation, consent_updates,
+             referral_code, invited_by, referral_count, application_date, status, slug
+      FROM prelaunch.aerocaptain_applications
+      ORDER BY id DESC;
+    `,
+    sqlClient`
+      SELECT id, name, email, cadet_number, source_page, referral_code,
+             invited_by, referral_count, timestamp, slug
+      FROM prelaunch.newsletter_subscribers
+      ORDER BY id DESC;
+    `,
+    sqlClient`
+      SELECT *
+      FROM prelaunch.event_registrations
+      ORDER BY 1 DESC
+      LIMIT 100;
+    `,
+    getLaunchMetrics()
+  ]);
+
+  return { applications, subscribers, eventRegistrations, metrics };
+}
+
+async function updateCaptainStatus(id: number, status: string) {
+  const rows = await sqlClient`
+    UPDATE prelaunch.aerocaptain_applications
+    SET status = ${status}
+    WHERE id = ${id}
+    RETURNING founding_number, name, email, city, state, slug;
+  `;
+
+  if (rows.length > 0 && (status === 'Approved' || status === 'Rejected')) {
+    const app = rows[0];
+    const statusMsg = buildAeroCaptainEmail({
+      name: app.name,
+      foundingNumber: app.founding_number,
+      city: app.city,
+      state: app.state,
+      slug: app.slug,
+      status,
+    });
+    await sendEmailSafe({ to: app.email, ...statusMsg });
+  }
+
+  return { success: true };
+}
+
 export default async function handler(req: any, res: any) {
-  // CORS headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  const origin = req.headers?.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
 
   if (req.method === 'OPTIONS') {
@@ -471,41 +573,102 @@ export default async function handler(req: any, res: any) {
 
   if (!DATABASE_URL) {
     console.warn('[API] DATABASE_URL not set. Client should fall back to LocalStorage.');
-    return res.status(500).json({ error: 'Database URL not configured', useFallback: true });
+    return res.status(500).json({ error: 'Service temporarily unavailable', useFallback: true });
   }
 
   if (!sqlClient) {
-    return res.status(500).json({ error: 'Database client not initialized', useFallback: true });
+    return res.status(500).json({ error: 'Service temporarily unavailable', useFallback: true });
   }
 
-  // Extract action: support both query string and request body
   const action = req.method === 'POST' ? req.body?.action : req.query?.action;
 
   if (!action) {
     return res.status(400).json({ error: 'Missing action parameter' });
   }
 
+  const clientIp = getClientIp(req);
+
   try {
     switch (action) {
-      case 'init':
-        await initDatabase();
-        return res.status(200).json({ success: true, message: 'Database initialized' });
-
       case 'metrics':
         const metrics = await getLaunchMetrics();
         return res.status(200).json(metrics);
 
-      case 'subscribe':
-        const subSuccess = await addNewsletterSubscription(req.body.subscriber);
+      case 'subscribe': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+        if (isServerRateLimited(`mut:${clientIp}`, 10, 10 * 60 * 1000)) {
+          return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+        }
+        const raw = req.body?.subscriber;
+        if (!raw || !isValidEmail(raw.email)) {
+          return res.status(400).json({ error: 'Valid email is required' });
+        }
+        const subSuccess = await addNewsletterSubscription({
+          email: raw.email.trim().toLowerCase(),
+          source_page: cleanText(raw.source_page, 100) || '/',
+          referral_code: cleanText(raw.referral_code, 50),
+        });
         return res.status(200).json({ success: subSuccess });
+      }
 
-      case 'cadet':
-        const cadetResult = await addAeroCadet(req.body.cadet);
+      case 'cadet': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+        if (isServerRateLimited(`mut:${clientIp}`, 10, 10 * 60 * 1000)) {
+          return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+        }
+        const raw = req.body?.cadet;
+        const name = cleanText(raw?.name, 100);
+        if (!raw || !name || !isValidEmail(raw.email)) {
+          return res.status(400).json({ error: 'Valid name and email are required' });
+        }
+        const cadetResult = await addAeroCadet({
+          name,
+          email: raw.email.trim().toLowerCase(),
+          invited_by: cleanText(raw.invited_by, 50),
+          source_page: cleanText(raw.source_page, 100) || '/',
+        });
         return res.status(200).json(cadetResult);
+      }
 
-      case 'captain-submit':
-        const captainResult = await submitAeroCaptainApplication(req.body.application);
+      case 'captain-submit': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+        if (isServerRateLimited(`mut:${clientIp}`, 10, 10 * 60 * 1000)) {
+          return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+        }
+        const raw = req.body?.application;
+        const name = cleanText(raw?.name, 100);
+        const city = cleanText(raw?.city, 80);
+        const state = cleanText(raw?.state, 80);
+        const country = cleanText(raw?.country, 80) || 'India';
+        const internet_type = cleanText(raw?.internet_type, 80);
+        if (!raw || !name || !isValidEmail(raw.email) || !city || !state || !internet_type) {
+          return res.status(400).json({ error: 'Missing required application fields' });
+        }
+        const hardware = Array.isArray(raw.existing_hardware)
+          ? raw.existing_hardware.slice(0, 10).map((h: unknown) => cleanText(h, 60)).filter(Boolean)
+          : [];
+        const captainResult = await submitAeroCaptainApplication({
+          name,
+          email: raw.email.trim().toLowerCase(),
+          phone: cleanText(raw.phone, 32),
+          city,
+          state,
+          country,
+          pin_code: cleanText(raw.pin_code, 16),
+          approx_area: cleanText(raw.approx_area, 120),
+          antenna_placement: cleanText(raw.antenna_placement, 40),
+          internet_type,
+          rooftop_available: Boolean(raw.rooftop_available),
+          existing_hardware: hardware,
+          existing_feeder: cleanText(raw.existing_feeder, 60),
+          receiver_software: cleanText(raw.receiver_software, 60),
+          installation_status: cleanText(raw.installation_status, 60),
+          motivation: cleanText(raw.motivation, 1000),
+          consent_updates: Boolean(raw.consent_updates),
+          referral_code: cleanText(raw.referral_code, 50),
+        });
         return res.status(200).json(captainResult);
+      }
 
       case 'captain-directory':
         const directory = await getAeroCaptainsDirectory();
@@ -515,23 +678,70 @@ export default async function handler(req: any, res: any) {
         const airports = await getAirportTargets();
         return res.status(200).json(airports);
 
-      case 'register-kickoff':
+      case 'register-kickoff': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+        if (isServerRateLimited(`mut:${clientIp}`, 10, 10 * 60 * 1000)) {
+          return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+        }
         const regResult = await registerKickoff();
         return res.status(200).json(regResult);
+      }
 
-      case 'member':
-        const identifier = req.query.identifier || req.body.identifier;
+      case 'member': {
+        const identifier = cleanText(req.query?.identifier || req.body?.identifier, 100);
         if (!identifier) {
           return res.status(400).json({ error: 'Missing identifier parameter' });
         }
-        const member = await getMemberBySlugOrId(identifier);
+        const member = await getMemberBySlugOrId(identifier, false);
         return res.status(200).json({ member });
+      }
+
+      case 'member-verify': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+        if (isServerRateLimited(`verify:${clientIp}`, 8, 15 * 60 * 1000)) {
+          return res.status(429).json({ verified: false, error: 'Too many verification attempts. Please wait 15 minutes.' });
+        }
+        const identifier = cleanText(req.body?.identifier, 100);
+        const email = req.body?.email;
+        if (!identifier || !isValidEmail(email)) {
+          return res.status(400).json({ verified: false, error: 'Valid identifier and email are required.' });
+        }
+        const result = await verifyMemberEmail(identifier, email);
+        if (!result.verified) {
+          return res.status(401).json({ verified: false, error: 'Incorrect email address for this Founding ID.' });
+        }
+        return res.status(200).json(result);
+      }
+
+      case 'admin-overview': {
+        const auth = await verifyNeonAuthAdmin(req);
+        if (!auth.ok) {
+          return res.status(auth.status).json({ error: auth.error });
+        }
+        const overview = await getAdminOverview();
+        return res.status(200).json({ user: auth.user, ...overview });
+      }
+
+      case 'admin-update-captain-status': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+        const auth = await verifyNeonAuthAdmin(req);
+        if (!auth.ok) {
+          return res.status(auth.status).json({ error: auth.error });
+        }
+        const id = Number(req.body?.id);
+        const status = cleanText(req.body?.status, 30);
+        if (!Number.isInteger(id) || id <= 0 || !['Pending', 'Approved', 'Rejected'].includes(status)) {
+          return res.status(400).json({ error: 'Invalid application id or status' });
+        }
+        const updated = await updateCaptainStatus(id, status);
+        return res.status(200).json(updated);
+      }
 
       default:
-        return res.status(400).json({ error: `Unknown action: ${action}` });
+        return res.status(400).json({ error: 'Unknown action' });
     }
   } catch (err: any) {
     console.error(`[API] Error executing action ${action}:`, err);
-    return res.status(500).json({ error: err.message || 'Internal server error' });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 }

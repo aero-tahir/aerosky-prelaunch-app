@@ -9,6 +9,7 @@ interface SEOProps {
   ogDescription?: string;
   ogImage?: string;
   ogUrl?: string;
+  ogType?: 'website' | 'article';
   twitterCard?: 'summary' | 'summary_large_image' | 'app' | 'player';
   noindex?: boolean;
 }
@@ -20,6 +21,7 @@ const SEO: React.FC<SEOProps> = ({
   ogDescription,
   ogImage,
   ogUrl,
+  ogType = 'website',
   twitterCard = 'summary_large_image',
   noindex
 }) => {
@@ -27,7 +29,7 @@ const SEO: React.FC<SEOProps> = ({
 
   useEffect(() => {
     const finalTitle = title || siteSettings.defaultSeoTitle || "India's Airspace Intelligence Network | AeroSky";
-    const finalDescription = description || siteSettings.defaultSeoDescription || "AeroSky is India's community-powered airspace intelligence and flight tracking network.";
+    const finalDescription = description || siteSettings.defaultSeoDescription || "AeroSky is building India's community-powered airspace intelligence network ahead of our Q1 2027 launch.";
     
     // Resolve OG Image from:
     // 1. Explicitly passed image (if it's not the generic asset)
@@ -68,42 +70,33 @@ const SEO: React.FC<SEOProps> = ({
     }
     
     // 3. OpenGraph Tags
+    const pathname = window.location.pathname.toLowerCase();
+    const cleanPath = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+    const cleanUrl = ogUrl ? ogUrl.split(/[?#]/)[0].toLowerCase() : `https://aerosky.ai${cleanPath}`;
+
     setMetaTag('property', 'og:title', ogTitle || finalTitle);
     setMetaTag('property', 'og:description', ogDescription || finalDescription);
     setMetaTag('property', 'og:image', resolvedImage);
-
-    setMetaTag('property', 'og:url', ogUrl || window.location.href);
-    setMetaTag('property', 'og:type', 'website');
+    setMetaTag('property', 'og:url', cleanUrl);
+    setMetaTag('property', 'og:type', ogType);
+    setMetaTag('property', 'og:site_name', 'AeroSky');
+    setMetaTag('property', 'og:locale', 'en_IN');
 
     // 4. Canonical Link Tag
-    const setCanonicalLink = (href?: string) => {
-      let cleanUrl = '';
-      if (href) {
-        // If an explicit href is passed (like ogUrl), ensure it has clean lowercase domain/path structure
-        cleanUrl = href.split(/[?#]/)[0].toLowerCase();
-      } else {
-        // Enforce lowercase pathname, strip trailing slash except for root, and prepend sovereign domain
-        const pathname = window.location.pathname.toLowerCase();
-        const cleanPath = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-        cleanUrl = `https://aerosky.ai${cleanPath}`;
-      }
-
-      let element = document.querySelector('link[rel="canonical"]');
-      if (!element) {
-        element = document.createElement('link');
-        element.setAttribute('rel', 'canonical');
-        document.head.appendChild(element);
-      }
-      element.setAttribute('href', cleanUrl);
-    };
-    setCanonicalLink(ogUrl);
+    let canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute('href', cleanUrl);
 
     // 5. Twitter Card Tags
     setMetaTag('name', 'twitter:card', twitterCard);
     setMetaTag('name', 'twitter:title', ogTitle || finalTitle);
     setMetaTag('name', 'twitter:description', ogDescription || finalDescription);
     setMetaTag('name', 'twitter:image', resolvedImage);
-  }, [title, description, ogTitle, ogDescription, ogImage, ogUrl, twitterCard, siteSettings]);
+  }, [title, description, ogTitle, ogDescription, ogImage, ogUrl, ogType, twitterCard, noindex, siteSettings]);
 
   return null; // Renderless SEO component
 };

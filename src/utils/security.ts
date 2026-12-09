@@ -10,17 +10,7 @@ export function sanitizeInput(input: string): string {
   if (typeof input !== 'string') return '';
   return input
     .replace(/<[^>]*>/g, '') // Strip HTML tags
-    .replace(/[&<>"']/g, (m) => {
-      // Escape HTML entities
-      switch (m) {
-        case '&': return '&amp;';
-        case '<': return '&lt;';
-        case '>': return '&gt;';
-        case '"': return '&quot;';
-        case "'": return '&#039;';
-        default: return m;
-      }
-    })
+    .replace(/[\u0000-\u001F\u007F]/g, '') // Strip control characters
     .trim();
 }
 
