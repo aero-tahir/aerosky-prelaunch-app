@@ -151,10 +151,11 @@ function HeroSection() {
       {/* Background: Static Map */}
       <div className="absolute inset-0 z-0">
         <Suspense fallback={<div className="hidden md:block w-full h-full bg-[#020617]" />}>
-          <MapBackground className="hidden md:block w-full h-full" />
+          <MapBackground className="hidden md:block w-full h-full" longitude={72.5} latitude={21.5} zoom={4.2} />
         </Suspense>
-        <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#020617] via-[#020617]/95 via-45% to-[#020617]/40" />
-        <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-b from-[#020617]/75 via-transparent to-[#020617]" />
+        <div className="absolute inset-0 z-10 pointer-events-none bg-[#020617]/30" />
+        <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-r from-[#020617] via-[#020617]/88 via-40% to-transparent" />
+        <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-b from-[#020617]/40 via-transparent to-[#020617]/90" />
       </div>
 
       {/* Pre-Launch badge (top-right, on the map) - hidden on mobile */}
