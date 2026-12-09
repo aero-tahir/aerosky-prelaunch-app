@@ -589,9 +589,9 @@ function CommunityPathwaysSection({ metrics }: CommunityPathwaysSectionProps) {
                     </div>
                   </div>
                   <div className="mt-2 pt-3 border-t border-white/5 flex items-center justify-between">
-                    <span className="text-[11px] text-sky-200/70">Private Dashboard:</span>
-                    <Link to={`/member/${assignedCadetSlug || assignedCadetNum}`} className="text-[11px] font-mono font-bold text-sky-400 hover:text-sky-300 flex items-center gap-0.5">
-                      aerosky.ai/member/{assignedCadetSlug || assignedCadetNum} <ArrowRight size={8} />
+                    <span className="text-[11px] text-sky-200/70">Member Portal:</span>
+                    <Link to="/login" className="text-[11px] font-mono font-bold text-sky-400 hover:text-sky-300 flex items-center gap-0.5">
+                      aerosky.ai/login <ArrowRight size={8} />
                     </Link>
                   </div>
                 </div>
@@ -1093,7 +1093,7 @@ function CoverageRoadmapSection({ metrics, metricsUpdatedAt }: CoverageRoadmapSe
               <div className="text-[10px] text-sky-200/65">Applications Received</div>
             </div>
             <div className="p-2.5 rounded-lg bg-white/[0.02]">
-              <div className="text-xs font-mono font-bold text-sky-200/75">In Review</div>
+              <div className="text-xs font-mono font-bold text-emerald-400">{metrics.approvedCaptains ?? 0}</div>
               <div className="text-[10px] text-sky-200/65">Applications Approved</div>
             </div>
             <div className="p-2.5 rounded-lg bg-white/[0.02]">

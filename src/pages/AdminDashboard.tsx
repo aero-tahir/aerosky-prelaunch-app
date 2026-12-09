@@ -5,8 +5,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import { LaunchMetrics } from '../utils/db';
-
-const TOKEN_STORAGE_KEY = 'aerosky_admin_session_token';
+import { AeroSkyLogo } from '../components/AeroSkyLogo';
 
 interface AdminUser {
   id: string;
@@ -66,7 +65,10 @@ type ActiveTab = 'applications' | 'subscribers' | 'events';
 
 function downloadCsv(filename: string, headers: string[], rows: (string | number | boolean | null | undefined)[][]) {
   const escape = (val: unknown) => {
-    const s = String(val ?? '');
+    let s = String(val ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) {
+      s = `'${s}`;
+    }
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const csv = [headers.map(escape).join(','), ...rows.map((r) => r.map(escape).join(','))].join('\n');
@@ -80,7 +82,6 @@ function downloadCsv(filename: string, headers: string[], rows: (string | number
 }
 
 const AdminDashboard: React.FC = () => {
-  const [token, setToken] = useState<string>(() => sessionStorage.getItem(TOKEN_STORAGE_KEY) || '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
@@ -99,22 +100,18 @@ const AdminDashboard: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('All');
 
-  const fetchOverview = async (authToken: string) => {
-    if (!authToken) return;
+  const fetchOverview = async () => {
     setDataLoading(true);
     setDataError('');
     try {
       const res = await fetch('/api/db?action=admin-overview', {
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-        },
+        credentials: 'include',
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (res.status === 401) {
-          sessionStorage.removeItem(TOKEN_STORAGE_KEY);
-          setToken('');
           setUser(null);
+          return;
         }
         throw new Error(data.error || `Failed to load admin data (${res.status})`);
       }
@@ -123,18 +120,16 @@ const AdminDashboard: React.FC = () => {
       setSubscribers(data.subscribers || []);
       setEventRegistrations(data.eventRegistrations || []);
       setMetrics(data.metrics || null);
-    } catch (err: any) {
-      setDataError(err.message || 'Unable to load admin dashboard data.');
+    } catch (err: unknown) {
+      setDataError(err instanceof Error ? err.message : 'Unable to load admin dashboard data.');
     } finally {
       setDataLoading(false);
     }
   };
 
   useEffect(() => {
-    if (token) {
-      fetchOverview(token);
-    }
-  }, [token]);
+    fetchOverview();
+  }, []);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -144,45 +139,38 @@ const AdminDashboard: React.FC = () => {
     try {
       const res = await fetch('/api/db', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'admin-signin', email: email.trim(), password }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.token) {
+      if (!res.ok || !data.authenticated) {
         throw new Error(data.error || data.message || 'Invalid email or password.');
       }
-      sessionStorage.setItem(TOKEN_STORAGE_KEY, data.token);
-      setToken(data.token);
       setPassword('');
-    } catch (err: any) {
-      setAuthError(err.message || 'Sign in failed.');
+      await fetchOverview();
+    } catch (err: unknown) {
+      setAuthError(err instanceof Error ? err.message : 'Sign in failed.');
     } finally {
       setAuthLoading(false);
     }
   };
 
   const handleSignOut = async () => {
-    const currentToken = token;
-    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
-    setToken('');
     setUser(null);
     setApplications([]);
     setSubscribers([]);
     setEventRegistrations([]);
     setMetrics(null);
-    if (currentToken) {
-      try {
-        await fetch('/api/db', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${currentToken}`,
-          },
-          body: JSON.stringify({ action: 'admin-signout' }),
-        });
-      } catch {
-        // Ignore network errors on sign-out cleanup
-      }
+    try {
+      await fetch('/api/db', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'admin-signout' }),
+      });
+    } catch {
+      // Ignore network errors on sign-out cleanup
     }
   };
 
@@ -191,10 +179,8 @@ const AdminDashboard: React.FC = () => {
     try {
       const res = await fetch('/api/db', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'admin-update-captain-status',
           id,
@@ -252,8 +238,19 @@ const AdminDashboard: React.FC = () => {
     [applications]
   );
 
+  if (!user && dataLoading) {
+    return (
+      <div className="min-h-screen pt-24 pb-16 px-4 flex items-center justify-center bg-[#020617]">
+        <div className="flex flex-col items-center gap-3 text-sky-200/70">
+          <RefreshCw className="w-7 h-7 animate-spin text-saffron" />
+          <span className="text-xs font-mono uppercase tracking-widest">Checking Admin Session</span>
+        </div>
+      </div>
+    );
+  }
+
   // ── Unauthenticated / Login View ──
-  if (!token || (!user && !dataLoading && dataError)) {
+  if (!user) {
     return (
       <div className="min-h-screen pt-24 pb-16 px-4 flex items-center justify-center bg-[#020617]">
         <SEO
@@ -262,12 +259,10 @@ const AdminDashboard: React.FC = () => {
           noindex={true}
         />
         <div className="w-full max-w-md glass rounded-2xl p-6 sm:p-8 border border-white/[0.08] shadow-2xl">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-saffron/15 border border-saffron/30 flex items-center justify-center text-saffron">
-              <Lock size={20} />
-            </div>
+          <div className="mb-6 space-y-2">
+            <AeroSkyLogo size={34} showWordmark />
             <div>
-              <h1 className="text-lg font-bold text-white">AeroSky Admin Console</h1>
+              <h1 className="text-lg font-bold text-white">Admin Console</h1>
               <p className="text-xs font-mono text-sky-200/70">Authorized Administrator Access</p>
             </div>
           </div>
@@ -319,7 +314,7 @@ const AdminDashboard: React.FC = () => {
             </button>
           </form>
 
-          {token && dataError && (
+          {dataError && (
             <button
               onClick={handleSignOut}
               className="mt-4 w-full py-2 rounded-xl border border-white/10 text-xs text-sky-200/75 hover:text-white cursor-pointer"
@@ -343,12 +338,11 @@ const AdminDashboard: React.FC = () => {
       <div className="max-w-[1400px] mx-auto space-y-6">
         {/* Top Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass rounded-2xl p-5 border border-white/[0.06]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <ShieldCheck size={20} />
-            </div>
+          <div className="flex items-center gap-3.5">
+            <AeroSkyLogo size={34} showWordmark />
+            <div className="h-6 w-px bg-white/10 hidden sm:block" />
             <div>
-              <h1 className="text-xl font-bold text-white">AeroSky Admin Dashboard</h1>
+              <h1 className="text-lg sm:text-xl font-bold text-white">Admin Dashboard</h1>
               <p className="text-xs font-mono text-sky-200/75">
                 Signed in as <span className="text-amber-400">{user?.email || '...'}</span>
               </p>
@@ -357,7 +351,7 @@ const AdminDashboard: React.FC = () => {
 
           <div className="flex items-center gap-2.5">
             <button
-              onClick={() => fetchOverview(token)}
+              onClick={() => fetchOverview()}
               disabled={dataLoading}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-white transition-colors cursor-pointer disabled:opacity-50"
             >

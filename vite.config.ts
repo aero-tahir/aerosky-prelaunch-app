@@ -51,7 +51,8 @@ export default defineConfig(({ mode }) => {
               const mockReq = Object.assign(req, { query, body });
               const mockRes = {
                 statusCode: 200,
-                setHeader: (k: string, v: string) => res.setHeader(k, v),
+                getHeader: (k: string) => res.getHeader(k),
+                setHeader: (k: string, v: string | string[]) => res.setHeader(k, v),
                 status(code: number) {
                   res.statusCode = code;
                   return mockRes;

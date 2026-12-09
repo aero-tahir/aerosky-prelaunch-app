@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Plane, Twitter, Linkedin, Instagram } from 'lucide-react';
+import { Twitter, Linkedin, Instagram } from 'lucide-react';
+import { AeroSkyLogo } from './AeroSkyLogo';
 import { useSiteSettings } from '../context/CMSContext';
 
 
@@ -12,9 +13,8 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 mb-10">
           {/* Brand */}
           <div className="col-span-2 sm:col-span-2 md:col-span-1">
-            <div className="flex items-center gap-2 mb-3">
-              <Plane size={22} className="text-saffron rotate-[-45deg]" />
-              <span className="text-xl font-bold tracking-tighter text-white">AeroSky</span>
+            <div className="mb-3">
+              <AeroSkyLogo size={38} showWordmark />
             </div>
             <p className="text-sm text-sky-200/80 leading-relaxed mb-4">
               India's Community-Powered Airspace Intelligence Network.
@@ -85,6 +85,7 @@ const Footer: React.FC = () => {
               {[
                 { label: 'Academy', to: '/insights' },
                 { label: 'Hall of Fame', to: '/aerocaptains/hall-of-fame' },
+                { label: 'Member Login', to: '/login' },
                 { label: 'Platform Readiness', to: '/#readiness' },
               ].map((item) => (
                 <li key={item.label}>

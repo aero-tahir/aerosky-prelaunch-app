@@ -20,6 +20,7 @@ import {
 import { sanitizeInput, validateEmail, isBotSubmission, isRateLimited } from '../utils/security';
 import { BadgeCard } from '../components/BadgeCard';
 import { ShareOverlay } from '../components/ShareOverlay';
+import { AeroSkyLogo } from '../components/AeroSkyLogo';
 
 const MAPBOX_ACCESS_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
 const MAPBOX_STYLE = 'mapbox://styles/mapbox/dark-v11';
@@ -438,12 +439,12 @@ const AeroCaptains: React.FC = () => {
                     <span className="font-mono font-bold text-saffron">#{assignedNumber}</span>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-white/5">
-                    <span className="text-sky-200/70">Member page:</span>
+                    <span className="text-sky-200/70">Member Portal:</span>
                     <Link
-                      to={`/member/${assignedSlug || assignedNumber}`}
+                      to="/login"
                       className="font-mono font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1"
                     >
-                      aerosky.ai/member/{assignedSlug || assignedNumber} <ArrowRight size={10} />
+                      aerosky.ai/login <ArrowRight size={10} />
                     </Link>
                   </div>
                 </div>
@@ -460,9 +461,7 @@ const AeroCaptains: React.FC = () => {
                   {/* Card Header with Matching Main AeroSky Logo */}
                   <div className="flex items-center justify-between gap-3 mb-4">
                     <div className="flex items-center gap-2.5">
-                      <div className="relative w-8 h-8 flex items-center justify-center rounded-lg bg-gradient-to-br from-amber-500/20 to-orange-500/10 border border-amber-500/25 shrink-0">
-                        <Plane className="text-amber-500 rotate-[-45deg]" size={16} />
-                      </div>
+                      <AeroSkyLogo size={34} className="shrink-0" />
                       <div>
                         <h2 className="text-base sm:text-lg font-bold text-white leading-tight">
                           Apply to Become a Founding AeroCaptain

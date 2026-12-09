@@ -47,6 +47,9 @@ export interface AeroCadetRegistration {
 
 export interface LaunchMetrics {
   foundingCaptains: number;
+  approvedCaptains?: number;
+  rejectedCaptains?: number;
+  pendingCaptains?: number;
   citiesRegistered: number;
   statesRepresented: number;
   newsletterSubscribers: number;

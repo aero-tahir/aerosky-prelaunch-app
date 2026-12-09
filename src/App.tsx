@@ -13,7 +13,8 @@ const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const CookiePolicy = lazy(() => import('./pages/CookiePolicy'));
 const Support = lazy(() => import('./pages/Support'));
-const MemberDashboard = lazy(() => import('./pages/MemberDashboard'));
+const MemberLogin = lazy(() => import('./pages/MemberLogin'));
+const MemberPortal = lazy(() => import('./pages/MemberPortal'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -40,7 +41,8 @@ const PageTracker: React.FC = () => {
     else if (path === '/aerocaptains/hall-of-fame') eventName = 'hall_of_fame_viewed';
     else if (path === '/insights') eventName = 'insights_page_viewed';
     else if (path === '/support') eventName = 'support_page_viewed';
-    else if (path.startsWith('/member/')) eventName = 'member_dashboard_viewed';
+    else if (path === '/login') eventName = 'member_login_viewed';
+    else if (path === '/portal') eventName = 'member_portal_viewed';
     else if (path === '/privacy') eventName = 'privacy_page_viewed';
     else if (path === '/terms') eventName = 'terms_page_viewed';
     else if (path === '/cookie-policy') eventName = 'cookie_policy_viewed';
@@ -69,7 +71,8 @@ const App: React.FC = () => (
         <Route path="terms" element={<Terms />} />
         <Route path="cookie-policy" element={<CookiePolicy />} />
         <Route path="support" element={<Support />} />
-        <Route path="member/:memberId" element={<MemberDashboard />} />
+        <Route path="login" element={<MemberLogin />} />
+        <Route path="portal" element={<MemberPortal />} />
         <Route path="admin" element={<AdminDashboard />} />
         <Route path="*" element={<NotFound />} />
       </Route>
