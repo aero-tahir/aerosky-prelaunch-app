@@ -1,5 +1,5 @@
 import { neon } from '@neondatabase/serverless';
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 import {
   buildAeroCaptainEmail,
   buildAeroCadetEmail,
@@ -12,8 +12,8 @@ const SMTP_FROM_NAME = process.env.SMTP_FROM_NAME || 'AeroSky Support';
 const SMTP_FROM_ADDRESS = process.env.SMTP_FROM_ADDRESS || 'support@aerosky.ai';
 const ADMIN_NOTIFY_EMAIL = process.env.ADMIN_NOTIFY_EMAIL || SMTP_FROM_ADDRESS;
 
-let mailTransporter: nodemailer.Transporter | null = null;
-function getMailTransporter(): nodemailer.Transporter | null {
+let mailTransporter: Transporter | null = null;
+function getMailTransporter(): Transporter | null {
   if (!SMTP_CONNECTION_URI) return null;
   if (!mailTransporter) {
     mailTransporter = nodemailer.createTransport(SMTP_CONNECTION_URI);
@@ -716,7 +716,8 @@ export default async function handler(req: any, res: any) {
       case 'admin-overview': {
         const auth = await verifyNeonAuthAdmin(req);
         if (!auth.ok) {
-          return res.status(auth.status).json({ error: auth.error });
+          const errAuth = auth as { ok: false; status: number; error: string };
+          return res.status(errAuth.status).json({ error: errAuth.error });
         }
         const overview = await getAdminOverview();
         return res.status(200).json({ user: auth.user, ...overview });
@@ -726,7 +727,8 @@ export default async function handler(req: any, res: any) {
         if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
         const auth = await verifyNeonAuthAdmin(req);
         if (!auth.ok) {
-          return res.status(auth.status).json({ error: auth.error });
+          const errAuth = auth as { ok: false; status: number; error: string };
+          return res.status(errAuth.status).json({ error: errAuth.error });
         }
         const id = Number(req.body?.id);
         const status = cleanText(req.body?.status, 30);
